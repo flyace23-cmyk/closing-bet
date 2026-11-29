@@ -569,7 +569,7 @@ def market_cell(d, lead):
 
 # ---------- 페이지 ----------
 CSS = """
-nav.tabs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 4px;border:1px solid var(--ink);border-radius:10px;overflow:hidden;position:sticky;top:0;z-index:6;background:var(--bg)}
+nav.tabs4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 4px;border:1px solid var(--ink);border-radius:10px;overflow:hidden;position:sticky;top:0;z-index:6;background:var(--bg)}
 nav.tabs4 a{display:flex;justify-content:center;align-items:center;min-height:46px;font-weight:700;text-decoration:none;color:var(--ink)}
 nav.tabs4 a.on{background:var(--ink);color:var(--bg)}
 .st{display:flex;flex-direction:column;gap:6px}.st div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-radius:8px}
@@ -682,7 +682,8 @@ footer{color:var(--mute);font-size:13px;margin-top:40px}
 def page(title, sub, body, nav="", depth=0, home="today.html"):
     p = "../" * depth
     # (11/28 개편) 탭 4개: 홈(봇 상태·내 계좌) / 성적 / 시장(오늘·대장주 달력) / 보관(멈춘 전략·지난 기록)
-    links = [("index.html", "홈"), ("score.html", "성적"), (home, "시장"), ("archive.html", "보관")]
+    # (11/29) '진행' 탭 추가 — 일정·할 일·봇 고칠 목록·작업 기록 (records/progress.json)
+    links = [("index.html", "홈"), ("progress.html", "진행"), ("score.html", "성적"), (home, "시장"), ("archive.html", "보관")]
     navs = "".join(f'<a class="{"on" if nav == n else ""}" href="{p}{h}">{n}</a>' for h, n in links)
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -691,6 +692,46 @@ def page(title, sub, body, nav="", depth=0, home="today.html"):
 <nav class="tabs4">{navs}</nav></header><main>{body}
 <script>{{const o=()=>{{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(!t)return;const d=t.closest("details");if(d)d.open=true;t.scrollIntoView({{block:"center"}});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1600)}};addEventListener("hashchange",o);o()}}</script>
 <footer>평일 15:10·19:00 알림 뒤 자동으로 새로 만들어집니다. 수익률은 비용 0.35%를 뺀 값이고, 모의 기록은 실제 매매가 아닙니다.</footer></main></body></html>"""
+
+
+PROG_CSS = """<style>
+.prog-goal{background:var(--panel);border-left:4px solid var(--red);padding:10px 12px;margin:14px 0;font-weight:600}
+ol.sched{list-style:none;padding:0;margin:8px 0}ol.sched li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 0 8px 10px;border-left:3px solid var(--line)}
+ol.sched li.past{opacity:.55}ol.sched li.past b::after{content:" ✅"}ol.sched li.now{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+ol.sched li.now b::after{content:"오늘";display:block;font-size:12px;color:var(--red)}ol.sched li.next{border-left-color:var(--red)}ol.sched li.next b::after{content:"다음";display:block;font-size:12px;color:var(--red)}ol.sched b{white-space:nowrap}
+.st-chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;white-space:nowrap}
+.st-done{background:#2f7a4a;color:#fff}.st-wait{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.st-no{background:var(--mute);color:var(--bg)}.st-rec{background:var(--slate);color:var(--bg)}
+ul.plist{list-style:none;padding:0;margin:8px 0}ul.plist li{padding:8px 0;border-bottom:1px solid var(--line)}ul.plist small{display:block;margin-top:2px}
+</style>"""
+
+
+def progress_page():
+    """(11/29) 진행 탭 — records/progress.json 을 그대로 보여줌 (Claude가 작업 끝날 때마다 갱신)"""
+    try:
+        P = json.load(open(os.path.join(ROOT, "records", "progress.json"), encoding="utf-8"))
+    except Exception as e:
+        return page("진행", "진행 기록을 못 읽었어요", f'<p class="empty">records/progress.json 읽기 실패: {E(str(e))}</p>', "진행")
+    md_ = lambda d: f"{int(d[5:7])}/{int(d[8:10])}" if len(d) >= 10 else E(d)
+    b = f'<p class="prog-goal">🎯 {E(P.get("goal", ""))}</p>'
+    b += '<h2>일정</h2><ol class="sched" id="sched">' + "".join(
+        f'<li data-d="{E(x["date"])}"><b>{md_(x["date"])}</b><span>{E(x["what"])}</span></li>' for x in P.get("schedule", [])) + "</ol>"
+    todo = P.get("my_todo", [])
+    left = sum(1 for x in todo if not x.get("done"))
+    b += f'<h2>정훈이 할 일 <small>남은 것 {left}개</small></h2><ul class="plist">' + "".join(
+        f'<li>{"✅" if x.get("done") else "⬜"} {E(x["what"])}' + (f' <small>~{E(x["by"])}까지</small>' if x.get("by") and not x.get("done") else "") + "</li>" for x in todo) + "</ul>"
+    cls = {"완료": "st-done", "대기": "st-wait", "안 하기로": "st-no", "기록 중": "st-rec"}
+    fx = P.get("fixes", [])
+    b += f'<h2>봇 고칠 목록 <small>완료 {sum(1 for x in fx if x.get("status") == "완료")} / {len(fx)}</small></h2><ul class="plist">' + "".join(
+        f'<li><span class="st-chip {cls.get(x.get("status"), "st-wait")}">{E(x.get("status", ""))}</span>({E(x["no"])}) {E(x["what"])}<small>{E(x.get("note", ""))}</small></li>' for x in fx) + "</ul>"
+    b += '<h2>확정한 결정</h2><ul class="plist">' + "".join(f"<li>{E(x)}</li>" for x in P.get("decisions", [])) + "</ul>"
+    if P.get("facts"):
+        b += '<h2>확인한 숫자</h2><ul class="plist">' + "".join(f"<li>{E(x)}</li>" for x in P["facts"]) + "</ul>"
+    b += '<h2>작업 기록</h2><ul class="tl">' + "".join(
+        f'<li><time>{md_(x["date"])}</time>{E(x["what"])}</li>' for x in P.get("log", [])[:30]) + "</ul>"
+    # 오늘 날짜는 보는 순간 폰에서 계산 (페이지는 평일에만 새로 만들어지므로)
+    b += """<script>(()=>{const k=new Date(Date.now()+9*36e5).toISOString().slice(0,10);let hit=false;
+document.querySelectorAll('#sched li').forEach(li=>{const d=li.dataset.d;if(d<k)li.classList.add('past');else if(!hit){li.classList.add(d==k?'now':'next');hit=true}})})()</script>"""
+    return page("진행", f"12/14 실전까지 어디쯤인지 · 갱신 {E(P.get('updated', ''))}", PROG_CSS + b, "진행")
 
 
 def ma20_gap():
@@ -1165,6 +1206,7 @@ def main():
     pg = index_page(days, t, h, fm, vi, expect)
     W("today.html", pg["today"]); W("share.html", pg["share"]); W("lab.html", pg["lab"]); W("calendar.html", pg["cal"])
     W("index.html", pg["home"]); W("score.html", pg["score"]); W("archive.html", pg["archive"])
+    W("progress.html", progress_page())
     mp = market_page(days, lead)
     W("market.html", mp)
     shutil.copy(os.path.join(ROOT, "tools", "live.js"), os.path.join(OUT, "live.js"))
