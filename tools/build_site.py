@@ -572,6 +572,7 @@ CSS = """
 nav.tabs4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 4px;border:1px solid var(--ink);border-radius:10px;overflow:hidden;position:sticky;top:0;z-index:6;background:var(--bg)}
 nav.tabs4 a{display:flex;justify-content:center;align-items:center;min-height:46px;font-weight:700;text-decoration:none;color:var(--ink)}
 nav.tabs4 a.on{background:var(--ink);color:var(--bg)}
+.helpln{float:right;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:2px}
 .st{display:flex;flex-direction:column;gap:6px}.st div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-radius:8px}
 .st div.bad{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid var(--red)}.st small{display:block}
 .st .ok{color:#2f7a4a;font-weight:700;white-space:nowrap}.st .no{color:var(--up);font-weight:700;white-space:nowrap}.st .wait{color:var(--mute);white-space:nowrap}
@@ -688,7 +689,7 @@ def page(title, sub, body, nav="", depth=0, home="today.html"):
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body><header><span class="tab">투자 알림장</span><h1>{E(title)}</h1><p class="sub">{sub}</p>
+<style>{CSS}</style></head><body><header><span class="tab">투자 알림장</span><a class="helpln" href="{p}guide.html">❓ 사용법</a><h1>{E(title)}</h1><p class="sub">{sub}</p>
 <nav class="tabs4">{navs}</nav></header><main>{body}
 <script>{{const o=()=>{{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(!t)return;const d=t.closest("details");if(d)d.open=true;t.scrollIntoView({{block:"center"}});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1600)}};addEventListener("hashchange",o);o()}}</script>
 <footer>평일 15:10·19:00 알림 뒤 자동으로 새로 만들어집니다. 수익률은 비용 0.35%를 뺀 값이고, 모의 기록은 실제 매매가 아닙니다.</footer></main></body></html>"""
@@ -732,6 +733,117 @@ def progress_page():
     b += """<script>(()=>{const k=new Date(Date.now()+9*36e5).toISOString().slice(0,10);let hit=false;
 document.querySelectorAll('#sched li').forEach(li=>{const d=li.dataset.d;if(d<k)li.classList.add('past');else if(!hit){li.classList.add(d==k?'now':'next');hit=true}})})()</script>"""
     return page("진행", f"12/14 실전까지 어디쯤인지 · 갱신 {E(P.get('updated', ''))}", PROG_CSS + b, "진행")
+
+GUIDE_HTML = """
+<style>.toc{background:var(--panel);padding:10px 14px;margin:14px 0}.toc ol{margin:4px 0;padding-left:20px}.toc a{text-decoration:none}
+table.g{border-collapse:collapse;width:100%;margin:8px 0}table.g td,table.g th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;font-size:14.5px}
+table.g th{font-size:13px;color:var(--mute);font-weight:600}.g td:first-child{font-weight:700;width:30%;word-break:keep-all}
+.step{background:var(--panel);border-left:4px solid var(--red);padding:10px 12px;margin:10px 0}.step ol{margin:4px 0;padding-left:20px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}</style>
+<nav class="toc"><b>목차</b><ol>
+<li><a href="#g1">매일 30초 보기 (이 순서만 보면 돼요)</a></li>
+<li><a href="#g2">탭 5개는 각각 뭐예요?</a></li>
+<li><a href="#g3">홈 보는 법</a></li>
+<li><a href="#g4">진행 보는 법</a></li>
+<li><a href="#g5">성적 보는 법</a></li>
+<li><a href="#g6">시장 · 보관</a></li>
+<li><a href="#g7">이럴 땐 이렇게</a></li>
+<li><a href="#g8">언제 새로 바뀌나요?</a></li>
+<li><a href="#g9">용어 풀이</a></li>
+</ol></nav>
+
+<h2 id="g1">1. 매일 30초 보기</h2>
+<div class="step"><ol>
+<li><b>홈 → 1. 봇 상태</b>: 세 줄이 모두 <b>정상</b>(또는 시간 전이면 <b>대기</b>)인지 봐요. <b>빠짐</b>·<b>멈춤</b>이 있으면 아래 <a href="#g7">7장</a>.</li>
+<li><b>홈 → 2. 내 계좌</b>: 색 막대가 <b>안전</b>(첫 칸)에 있는지 봐요. 오른쪽으로 갈수록 위험해요.</li>
+<li><b>진행 탭</b>: 빨간 <b>오늘/다음</b> 표시가 붙은 일정과 <b>정훈이 할 일</b>만 봐요.</li>
+</ol>끝. 나머지 탭은 궁금할 때만 보면 돼요.</div>
+
+<h2 id="g2">2. 탭 5개</h2>
+<table class="g"><tr><th>탭</th><th>한 줄 설명</th><th>언제 봐요?</th></tr>
+<tr><td>홈</td><td>오늘 봇이 잘 돌았나 · 계좌가 안전한가 · 칸별로 뭘 들고 있나</td><td>매일</td></tr>
+<tr><td>진행</td><td>12/14 실전까지 어디쯤인지, 내가 할 일, 봇 고칠 목록, 작업 기록</td><td>매일 / Claude 작업 뒤</td></tr>
+<tr><td>성적</td><td>칸별로 지금까지 몇 % 벌었나, 12/11 점검표</td><td>주 1~2번</td></tr>
+<tr><td>시장</td><td>오늘 시장 흐름·테마, 대장주 달력, 모의 계좌 자세히, 동기화 버튼</td><td>궁금할 때</td></tr>
+<tr><td>보관</td><td>그만둔 전략(VI·CM존·저가매수 등) 성적과 예전 화면</td><td>거의 안 봐도 됨</td></tr></table>
+
+<h2 id="g3">3. 홈 보는 법</h2>
+<p><b>맨 위 "집 PC 기록 ○○ 기준"</b> — 집 PC가 마지막으로 기록을 올린 시각이에요. 오래됐으면 PC가 꺼졌을 수 있어요.</p>
+<h3>1. 봇 상태</h3>
+<table class="g"><tr><th>줄</th><th>하는 일</th></tr>
+<tr><td>아침 08:40</td><td>전날 산 종가베팅 종목 시가 매도 + 월초엔 M1 갈아타기</td></tr>
+<tr><td>장중</td><td>CAN SLIM 종목이 손절가(-8%) 아래로 가면 바로 팔기 (1분마다 감시)</td></tr>
+<tr><td>오후 15:00</td><td>오늘 계획 세우기 → 15:21 종가 매수</td></tr></table>
+<table class="g"><tr><th>표시</th><th>뜻</th><th>할 일</th></tr>
+<tr><td>정상</td><td>시작하고 끝까지 잘 됨</td><td>없음</td></tr>
+<tr><td>대기</td><td>아직 그 시간이 안 됨</td><td>없음</td></tr>
+<tr><td>도는 중</td><td>지금 실행 중</td><td>없음 (몇 분 뒤 정상)</td></tr>
+<tr><td>쉬는 날</td><td>주말·휴장일</td><td>없음</td></tr>
+<tr><td>빠짐</td><td>시간이 지났는데 실행 기록이 없음</td><td>PC 켜짐·인터넷 확인 (<a href="#g7">7장</a>)</td></tr>
+<tr><td>멈춤</td><td>시작은 했는데 끝난 기록이 없음 (중간에 오류)</td><td>텔레그램 오류 알림 확인 (<a href="#g7">7장</a>)</td></tr></table>
+<h3>2. 내 계좌 (모의)</h3>
+<p>큰 숫자 = <b>고점 대비</b>: 지금까지 가장 많았던 때보다 몇 % 줄었나예요. 색 막대 4칸이 <b>킬스위치</b>(자동 브레이크)예요.</p>
+<table class="g"><tr><th>칸</th><th>봇이 하는 일</th></tr>
+<tr><td>안전</td><td>평소대로</td></tr>
+<tr><td>-15% 경보</td><td>텔레그램 경보만. 주문은 그대로</td></tr>
+<tr><td>-20% 매수멈춤</td><td>새로 사지 않음, M1 비중 50%→25%. 가진 종목은 안 팜</td></tr>
+<tr><td>-25% 정지</td><td>새 주문 전부 멈춤 (CAN SLIM 정리 매도만 계속). 다시 시작은 정훈이 텔레그램에 '재개'</td></tr></table>
+<p><span class="badge real">실제</span> 줄은 실제 키움 계좌예요. 공개 사이트라 <b>수익률과 종목 수만</b> 보여요.</p>
+<h3>3. 칸별 지금 상태</h3>
+<table class="g"><tr><th>칸</th><th>보는 법</th></tr>
+<tr><td>M1 바닥 칸</td><td>지금 들고 있는 ETF와 평단. 한 달에 한 번(월초)만 바뀌어요. 12/14 실전은 이것만.</td></tr>
+<tr><td>CAN SLIM</td><td>보유 종목·수익률·<b>손절가</b>. 손절가 아래로 가면 봇이 자동으로 팔아요. (모의만)</td></tr>
+<tr><td>종가베팅</td><td><b>신규 매수 가능</b>이면 오늘 15:21에 살 수 있는 날, <b>쉼</b>이면 시장 조건이 나빠 쉬는 날. (모의만)</td></tr>
+<tr><td>그 밖의 모의 보유</td><td>예전 전략에서 남은 종목. 규칙대로 정리되면 사라져요.</td></tr></table>
+<p>그 아래 <b>"오늘 할 일"</b>은 오늘 텔레그램으로 온 알림을 모아 놓은 거예요.</p>
+
+<h2 id="g4">4. 진행 보는 법</h2>
+<table class="g"><tr><th>부분</th><th>보는 법</th></tr>
+<tr><td>일정</td><td>✅ 지난 일 · 빨간 <b>오늘/다음</b> = 지금 챙길 일</td></tr>
+<tr><td>정훈이 할 일</td><td>⬜ 아직 · ✅ 끝. 끝냈으면 Claude에게 "○○ 했어"라고 말하면 체크해 줘요</td></tr>
+<tr><td>봇 고칠 목록</td><td><b>완료</b> 고침 · <b>대기</b> 고칠 예정 · <b>기록 중</b> 지켜보는 중 · <b>안 하기로</b> 고치지 않기로 결정</td></tr>
+<tr><td>결정 · 숫자 · 작업 기록</td><td>지금까지 정한 규칙과 Claude가 한 일. 헷갈리면 여기부터</td></tr></table>
+
+<h2 id="g5">5. 성적 보는 법</h2>
+<table class="g"><tr><th>부분</th><th>보는 법</th></tr>
+<tr><td>1. 칸별 성적</td><td>끝난 매매 <b>1건 평균</b> %와 승률. 건수가 적을 땐(10건 미만) 아직 믿지 마세요</td></tr>
+<tr><td>2. 리포트 모의 ①②③</td><td>증권사 리포트대로 샀다면? 가상 1억, 실제 주문 없음. 12/1부터 평일 19:10 계산</td></tr>
+<tr><td>3. 12/11 점검표</td><td>2주 동안 봇이 <b>빠진 날</b>을 자동으로 세요. 12/11에 0이어야 실전 시작</td></tr>
+<tr><td>매매법별 누적 성적 · 그래프</td><td>예전부터 쌓인 전체 기록</td></tr></table>
+
+<h2 id="g6">6. 시장 · 보관</h2>
+<p><b>시장</b>: 오늘 코스피·코스닥 흐름과 테마, <b>대장주 달력</b>(기간을 골라 어떤 테마가 강했나), <b>모의 계좌 자세히</b>.<br>
+<b>📲 현재 동기화</b> 버튼: 누르면 텔레그램 봇이 열려요. 거기서 '동기화'를 보내면 1~2분 안에 집 PC가 계좌를 새로 올려요.</p>
+<p><b>보관</b>: 그만둔 전략 성적과 예전 화면(알림·복기 달력, 예전 실험실, 매매 기록 요약). 지우지 않고 모아 둔 곳이에요.</p>
+
+<h2 id="g7">7. 이럴 땐 이렇게</h2>
+<table class="g"><tr><th>보이는 것</th><th>할 일</th></tr>
+<tr><td>"집 PC 기록이 ○시간째 안 올라와요" (빨간 글씨)</td><td>집 PC가 켜져 있는지, 인터넷이 되는지 확인. 원격으로 안 되면 Claude에게 "봇 확인해 줘"</td></tr>
+<tr><td>봇 상태 <b>빠짐</b></td><td>휴장일이면 정상. 평일이면 PC 확인 → 텔레그램에 오류 알림이 왔는지 확인 → Claude에게 화면 캡처와 함께 말하기</td></tr>
+<tr><td>봇 상태 <b>멈춤</b></td><td>텔레그램 ❌ 오류 알림 확인. 키움 앱에서 주문이 들어갔는지 직접 확인</td></tr>
+<tr><td>계좌 막대가 -15% 이상</td><td>당황하지 말고 경보만 확인. -25% 정지가 되면 원인을 본 뒤 텔레그램에 '재개'</td></tr>
+<tr><td>숫자가 안 바뀜</td><td>맨 위 "기준" 시각 확인. 주말·휴장일엔 안 바뀌는 게 정상. 시장 탭 동기화 버튼 눌러 보기</td></tr>
+<tr><td>텔레그램 알림이 안 옴</td><td>15:10 알림은 GitHub이 보내요(가끔 늦음). 15:25까지 안 오면 그날은 건너뛴 것 → Claude에게 말하기</td></tr></table>
+
+<h2 id="g8">8. 언제 새로 바뀌나요?</h2>
+<p>홈·성적의 계좌·봇 상태는 <b>집 PC가 올리는 기록</b>을 열 때마다 새로 읽어요(PC가 켜져 있으면 몇 분 단위). 페이지 자체(시장·달력·진행)는 <b>평일 15:10·19:00 알림 뒤</b>와 Claude가 고칠 때 새로 만들어져요. 안 바뀌어 보이면 새로고침하세요.</p>
+
+<h2 id="g9">9. 용어 풀이</h2>
+<table class="g"><tr><th>말</th><th>뜻</th></tr>
+<tr><td>모의</td><td>키움 모의투자 계좌(가짜 돈). 실제 매매 아님</td></tr>
+<tr><td>M1 (바닥 칸)</td><td>월말에 KODEX200·나스닥100 중 강한 1개를 들고, 둘 다 약하면 달러나 단기채로 피하는 방식</td></tr>
+<tr><td>CAN SLIM</td><td>실적이 좋아지는 종목이 고점을 뚫을 때 사는 중기 매매. 손절 -8%</td></tr>
+<tr><td>종가베팅</td><td>장 마감 직전에 강하게 오른 종목을 사서 다음 날 아침 시가에 파는 매매</td></tr>
+<tr><td>킬스위치</td><td>계좌가 많이 줄면 봇이 스스로 매수를 멈추는 자동 브레이크</td></tr>
+<tr><td>고점 대비</td><td>지금까지 가장 많았던 금액보다 몇 % 줄었나</td></tr>
+<tr><td>손절가</td><td>이 가격 아래로 가면 손해를 끊고 파는 가격</td></tr>
+<tr><td>1건 평균</td><td>끝난 매매 한 번당 평균 수익률 (비용 0.35% 뺀 값)</td></tr>
+<tr><td>시가 · 종가</td><td>아침 9시 첫 가격 · 오후 3시 30분 마지막 가격</td></tr></table>
+"""
+
+
+def guide_page():
+    return page("사용법", "알림장 보는 법 — 매일 30초면 충분해요", GUIDE_HTML, "")
 
 
 def ma20_gap():
@@ -1207,6 +1319,7 @@ def main():
     W("today.html", pg["today"]); W("share.html", pg["share"]); W("lab.html", pg["lab"]); W("calendar.html", pg["cal"])
     W("index.html", pg["home"]); W("score.html", pg["score"]); W("archive.html", pg["archive"])
     W("progress.html", progress_page())
+    W("guide.html", guide_page())
     mp = market_page(days, lead)
     W("market.html", mp)
     shutil.copy(os.path.join(ROOT, "tools", "live.js"), os.path.join(OUT, "live.js"))
