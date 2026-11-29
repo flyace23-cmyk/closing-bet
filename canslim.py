@@ -285,10 +285,8 @@ def today_signals():
     sig.sort(key=lambda x: x[0])
     for g, r, dl in sig:
         lines.append(_fmt(r, g) + "\n" + dl)
-    lines.append("👉 15:20 이후 가격이 피벗 위·피벗 +5% 이내인지 확인하고 종가에 매수\n"
-                 "👉 매수 즉시 키움 자동감시주문으로 손절가(-8%) 걸어 두기\n"
-                 "👉 산 뒤 봇에게: 중기 종목명 수량 체결가  (예: 중기 삼성전자 10 191300)\n"
-                 "👉 한 종목은 중기 자금의 25%까지 (절반 표시는 12.5%)")
+    # (11/29) 운용 지침 v1: CAN SLIM은 '참고' 판정 → 모의 계좌에서만 (종목당 5%, 절반 등급 2.5%)
+    lines.append("📵 운용 지침 v1(11/29): 실전 계좌로는 사지 않아요. 모의 계좌에서 봇이 자동으로 사고 기록해요.\n(모의 비중: 종목당 계좌 5%, 절반 표시는 2.5%, 최대 5종목)")
     pd.DataFrame([dict(date=md.today(), code=r.code, name=r["name"], grade=g) for g, r, _ in sig]).to_csv(
         f"{REC}/canslim_1510_{md.today()}.csv", index=False)
     return "\n".join(lines)

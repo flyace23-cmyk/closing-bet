@@ -162,8 +162,8 @@ def main():
     picks = df.head(CFG["max_picks"])
     body = "\n\n".join(fmt(p, i + 1) + "\n" + _info_lines(p.code) for i, (_, p) in enumerate(picks.iterrows()))
     more = f"\n\n(그 밖에 {len(df) - len(picks)}종목 더 걸림: " + ", ".join(df.iloc[len(picks):len(picks) + 5]["name"]) + ")" if len(df) > len(picks) else ""
-    tip = ("\n\n👉 15:27~15:29 예상체결가가 15:20 가격보다 밀리지 않았는지 확인 후, 현재가 +1~2% 지정가로 매수"
-           "\n👉 매수 후 봇에게 보내기: 매수 종목명 수량 체결가  (예: 매수 삼성전자 25 191300)")
+    # (11/29) 운용 지침 v1: 종가베팅은 모의 계좌에서만 — 손으로 사라는 안내 대신 안내 문구
+    tip = "\n\n📵 운용 지침 v1(11/29): 실전 계좌로는 사지 않아요. 모의 계좌에서 봇이 자동으로 사고 기록해요."
     send(head + "\n\n" + body + more + tip)
     os.makedirs(f"{HERE}/records", exist_ok=True)
     picks.to_csv(f"{HERE}/records/picks_{md.today()}.csv", index=False)
@@ -181,11 +181,7 @@ def _info_lines(code):
 
 def _extras():
     """종가베팅 알림 뒤에 다른 매매법 알림을 따로 보냄 (하나가 실패해도 나머지는 보냄)"""
-    try:
-        import lowbuy
-        send(lowbuy.preview(), html=True)
-    except Exception as e:
-        send(f"(저가매수 확인 실패: {e})")
+    # (11/29) 저가매수는 새 칸 없음(멈춘 전략) → 15:10 미리보기 알림 뺌. 저녁 정리의 보유 관리는 그대로
     try:
         import canslim
         send(canslim.today_signals())

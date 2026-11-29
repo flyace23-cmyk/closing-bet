@@ -145,7 +145,7 @@ def main():
         msg.append(guide(name, b["code"], buy, b["qty"]) + f"\n   체결 오차: 종가 {close:,.0f}원 대비 {slip:+.2f}%")
         rows.append(dict(date=md.today(), code=b["code"], name=name, qty=b["qty"], buy=buy, close=close, slip=round(slip, 3)))
     if not buys:
-        msg.append("오늘 받은 매수 기록 없음 (봇에게 '매수 종목명 수량 체결가'를 보내면 계산해 드려요)")
+        msg.append("오늘 손으로 산 기록 없음 (운용 지침 v1: 종가베팅은 모의 계좌에서 봇이 자동 매매)")
     if rows:
         old = pd.read_csv(POS, dtype={"code": str, "date": str}) if os.path.exists(POS) else pd.DataFrame()
         pd.concat([old, pd.DataFrame(rows)]).to_csv(POS, index=False)
