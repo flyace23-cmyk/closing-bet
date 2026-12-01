@@ -1,9 +1,7 @@
 name: closing-bet
 on:
-  schedule:
-    - cron: "0 5 * * 1-5"    # 14:00 KST에 깨워서 15:08까지 기다린 뒤 실행 (GitHub이 최대 1시간 늦게 깨는 것 대비)
-    - cron: "40 5 * * 1-5"   # 14:40 KST 예비 (앞에서 이미 보냈으면 건너뜀)
-    - cron: "0 10 * * 1-5"   # 19:00 KST 저녁 정리
+  # (12/1) GitHub 예약(schedule)은 11/24부터 몇 시간씩 늦게 깨서(새벽 1~4시) 15:10 알림이 끊기고 저녁 정리가 새벽에 왔음.
+  # → 예약을 지우고, Claude 예약 작업이 평일 14:57(mode=scan)·18:57(mode=evening)에 이 워크플로를 직접 실행함.
   push:
     branches: [main]
     paths: ["records/vi/**", "records/real/kiwoom_holdings.csv", "records/progress.json", "tools/build_site.py", "tools/live.js"]     # 노트북이 VI·키움 기록을 올리거나 페이지 코드가 바뀌면 페이지만 새로 만듦
@@ -16,7 +14,9 @@ on:
         options: [test, preview, scan, evening, leaders, page]
 permissions:
   contents: write
-concurrency: closing-bet
+concurrency:
+  # 페이지만 새로 만드는 push 실행이 15:10 알림·저녁 정리 실행을 취소하지 않도록 그룹을 나눔
+  group: closing-bet-${{ github.event_name == 'push' && 'page' || 'main' }}
 jobs:
   run:
     runs-on: ubuntu-latest
