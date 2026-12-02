@@ -1,0 +1,253 @@
+{
+"date": "20261202",
+"kospi": 1.22,
+"kosdaq": 0.07,
+"adv": 1188,
+"dec": 1151,
+"flat": 88,
+"limit_up": 9,
+"limit_down": 0,
+"value_total": 235799,
+"hot": [
+{
+"name": "전력설비",
+"n": 7,
+"lead": "선도전기",
+"lead_ret": 30.0,
+"second": "KBI메탈",
+"second_ret": 29.85
+},
+{
+"name": "핵융합에너지",
+"n": 5,
+"lead": "모비스",
+"lead_ret": 29.9,
+"second": "비츠로테크",
+"second_ret": 25.69
+},
+{
+"name": "해저터널(지하화/지하도로 등)",
+"n": 3,
+"lead": "세명전기",
+"lead_ret": 12.19,
+"second": "한국선재",
+"second_ret": 11.68
+}
+],
+"themes": [
+{
+"name": "핵융합에너지",
+"n": 8,
+"avg": 11.71,
+"up5": 5,
+"lead": "모비스",
+"lead_ret": 29.9,
+"second": "비츠로테크",
+"second_ret": 25.69
+},
+{
+"name": "전선",
+"n": 8,
+"avg": 10.76,
+"up5": 4,
+"lead": "KBI메탈",
+"lead_ret": 29.85,
+"second": "대원전선",
+"second_ret": 29.6
+},
+{
+"name": "초전도체",
+"n": 15,
+"avg": 7.03,
+"up5": 6,
+"lead": "모비스",
+"lead_ret": 29.9,
+"second": "비츠로테크",
+"second_ret": 25.69
+},
+{
+"name": "전력설비",
+"n": 34,
+"avg": 6.59,
+"up5": 14,
+"lead": "선도전기",
+"lead_ret": 30.0,
+"second": "KBI메탈",
+"second_ret": 29.85
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 5.37,
+"up5": 1,
+"lead": "코나아이",
+"lead_ret": 14.78,
+"second": "유라클",
+"second_ret": 3.94
+},
+{
+"name": "해저터널(지하화/지하도로 등)",
+"n": 9,
+"avg": 4.56,
+"up5": 4,
+"lead": "세명전기",
+"lead_ret": 12.19,
+"second": "한국선재",
+"second_ret": 11.68
+},
+{
+"name": "미디어(방송/신문)",
+"n": 12,
+"avg": 3.4,
+"up5": 2,
+"lead": "애니플러스",
+"lead_ret": 30.0,
+"second": "CJ ENM",
+"second_ret": 9.88
+},
+{
+"name": "전자결제(전자화폐)",
+"n": 13,
+"avg": 2.97,
+"up5": 1,
+"lead": "카페24",
+"lead_ret": 27.64,
+"second": "인포뱅크",
+"second_ret": 3.69
+},
+{
+"name": "SNS(소셜네트워크서비스)",
+"n": 10,
+"avg": 2.48,
+"up5": 1,
+"lead": "포니링크",
+"lead_ret": 16.01,
+"second": "인포뱅크",
+"second_ret": 3.69
+},
+{
+"name": "모바일솔루션(스마트폰)",
+"n": 23,
+"avg": 2.25,
+"up5": 4,
+"lead": "카페24",
+"lead_ret": 27.64,
+"second": "포니링크",
+"second_ret": 16.01
+},
+{
+"name": "우주태양광(페로브스카이트 등)",
+"n": 10,
+"avg": 2.22,
+"up5": 1,
+"lead": "석경에이티",
+"lead_ret": 30.0,
+"second": "한화솔루션",
+"second_ret": 2.92
+},
+{
+"name": "영상콘텐츠",
+"n": 30,
+"avg": 1.98,
+"up5": 3,
+"lead": "애니플러스",
+"lead_ret": 30.0,
+"second": "CJ ENM",
+"second_ret": 9.88
+}
+],
+"themes_worst": [
+{
+"name": "요소수",
+"n": 5,
+"avg": -3.56,
+"up5": 0,
+"lead": "롯데정밀화학",
+"lead_ret": 0.32,
+"second": "KG케미칼",
+"second_ret": -1.13
+},
+{
+"name": "딥페이크(deepfake)",
+"n": 14,
+"avg": -3.08,
+"up5": 0,
+"lead": "스톤브릿지벤처스",
+"lead_ret": 1.48,
+"second": "디지캡",
+"second_ret": 1.38
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 26,
+"avg": -2.92,
+"up5": 0,
+"lead": "LG유플러스",
+"lead_ret": 2.54,
+"second": "SK텔레콤",
+"second_ret": 2.09
+},
+{
+"name": "바이오인식(생체인식)",
+"n": 19,
+"avg": -2.2,
+"up5": 1,
+"lead": "파워로직스",
+"lead_ret": 5.19,
+"second": "에프에스티",
+"second_ret": 3.66
+},
+{
+"name": "리튬",
+"n": 21,
+"avg": -2.17,
+"up5": 0,
+"lead": "리튬포어스",
+"lead_ret": 1.95,
+"second": "대보마그네틱",
+"second_ret": -0.37
+}
+],
+"leaders": [
+{
+"name": "대원전선",
+"code": "006340",
+"ret": 29.6,
+"value": 3150,
+"theme": "전력설비",
+"reason": "테마: 전선"
+},
+{
+"name": "비츠로테크",
+"code": "042370",
+"ret": 25.69,
+"value": 783,
+"theme": "전력설비",
+"reason": "테마: 핵융합에너지"
+},
+{
+"name": "LS",
+"code": "006260",
+"ret": 10.52,
+"value": 698,
+"theme": "전력설비",
+"reason": "뉴스: LS전선 자회사 가온전선, 구글과 2.5조 전력설비 공급 협의"
+},
+{
+"name": "계양전기",
+"code": "012200",
+"ret": 12.54,
+"value": 583,
+"theme": "전기차",
+"reason": "테마: 전기차"
+},
+{
+"name": "KBI메탈",
+"code": "024840",
+"ret": 29.85,
+"value": 474,
+"theme": "전력설비",
+"reason": "뉴스: 전선주, BAAJA 법안 美 의회 통과 소식에 상승…KBI메탈 上"
+}
+]
+}
