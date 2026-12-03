@@ -1,0 +1,253 @@
+{
+"date": "20261203",
+"kospi": 3.17,
+"kosdaq": 3.27,
+"adv": 1948,
+"dec": 401,
+"flat": 74,
+"limit_up": 18,
+"limit_down": 0,
+"value_total": 246612,
+"hot": [
+{
+"name": "보안주(정보)",
+"n": 11,
+"lead": "아이씨티케이",
+"lead_ret": 29.96,
+"second": "케이사인",
+"second_ret": 29.92
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 10,
+"lead": "아이씨티케이",
+"lead_ret": 29.96,
+"second": "케이씨에스",
+"second_ret": 29.96
+},
+{
+"name": "스테이블코인",
+"n": 6,
+"lead": "아이티센피엔에스",
+"lead_ret": 29.81,
+"second": "드림시큐리티",
+"second_ret": 29.78
+}
+],
+"themes": [
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 16.39,
+"up5": 5,
+"lead": "코나아이",
+"lead_ret": 29.91,
+"second": "쿠콘",
+"second_ret": 19.52
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 26,
+"avg": 15.22,
+"up5": 21,
+"lead": "케이씨에스",
+"lead_ret": 29.96,
+"second": "아이씨티케이",
+"second_ret": 29.96
+},
+{
+"name": "보안주(정보)",
+"n": 50,
+"avg": 10.19,
+"up5": 31,
+"lead": "아이씨티케이",
+"lead_ret": 29.96,
+"second": "케이사인",
+"second_ret": 29.92
+},
+{
+"name": "딥페이크(deepfake)",
+"n": 14,
+"avg": 9.74,
+"up5": 7,
+"lead": "아이씨티케이",
+"lead_ret": 29.96,
+"second": "크라우드웍스",
+"second_ret": 20.99
+},
+{
+"name": "스테이블코인",
+"n": 24,
+"avg": 9.35,
+"up5": 10,
+"lead": "아이티센피엔에스",
+"lead_ret": 29.81,
+"second": "드림시큐리티",
+"second_ret": 29.78
+},
+{
+"name": "광통신(광케이블/광섬유 등)",
+"n": 15,
+"avg": 9.33,
+"up5": 12,
+"lead": "우리넷",
+"lead_ret": 29.93,
+"second": "한국첨단소재",
+"second_ret": 20.31
+},
+{
+"name": "전선",
+"n": 8,
+"avg": 7.28,
+"up5": 5,
+"lead": "대한전선",
+"lead_ret": 17.04,
+"second": "일진전기",
+"second_ret": 8.85
+},
+{
+"name": "원자력발전소 해체",
+"n": 15,
+"avg": 7.28,
+"up5": 8,
+"lead": "오르비텍",
+"lead_ret": 29.94,
+"second": "한전기술",
+"second_ret": 15.13
+},
+{
+"name": "핀테크(FinTech)",
+"n": 33,
+"avg": 7.17,
+"up5": 14,
+"lead": "코나아이",
+"lead_ret": 29.91,
+"second": "아이티센피엔에스",
+"second_ret": 29.81
+},
+{
+"name": "화폐/금융자동화기기(디지털화폐 등)",
+"n": 10,
+"avg": 6.69,
+"up5": 4,
+"lead": "케이씨에스",
+"lead_ret": 29.96,
+"second": "누리플렉스",
+"second_ret": 9.54
+},
+{
+"name": "원자력발전",
+"n": 50,
+"avg": 6.52,
+"up5": 27,
+"lead": "오르비텍",
+"lead_ret": 29.94,
+"second": "대한전선",
+"second_ret": 17.04
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": 6.45,
+"up5": 1,
+"lead": "퀀텀레일",
+"lead_ret": 30.0,
+"second": "이루온",
+"second_ret": 3.4
+}
+],
+"themes_worst": [
+{
+"name": "엔터테인먼트",
+"n": 30,
+"avg": -0.25,
+"up5": 0,
+"lead": "큐로홀딩스",
+"lead_ret": 4.84,
+"second": "노머스",
+"second_ret": 3.22
+},
+{
+"name": "음원/음반",
+"n": 15,
+"avg": 0.06,
+"up5": 0,
+"lead": "다날",
+"lead_ret": 3.68,
+"second": "드림어스컴퍼니",
+"second_ret": 3.52
+},
+{
+"name": "해운",
+"n": 6,
+"avg": 0.21,
+"up5": 0,
+"lead": "KSS해운",
+"lead_ret": 1.96,
+"second": "흥아해운",
+"second_ret": 1.16
+},
+{
+"name": "골판지 제조",
+"n": 10,
+"avg": 0.27,
+"up5": 0,
+"lead": "신대양제지",
+"lead_ret": 1.61,
+"second": "대림제지",
+"second_ret": 1.33
+},
+{
+"name": "은행",
+"n": 11,
+"avg": 0.29,
+"up5": 0,
+"lead": "제주은행",
+"lead_ret": 2.56,
+"second": "KB금융",
+"second_ret": 0.88
+}
+],
+"leaders": [
+{
+"name": "LG씨엔에스",
+"code": "064400",
+"ret": 21.38,
+"value": 4211,
+"theme": "스테이블코인",
+"reason": "공시: 임원ㆍ주요주주특정증권등소유상황보고서"
+},
+{
+"name": "대한전선",
+"code": "001440",
+"ret": 17.04,
+"value": 3937,
+"theme": "전선",
+"reason": "뉴스: 대한전선, CDP 기후변화 평가 '리더십' 등급 획득"
+},
+{
+"name": "엑스게이트",
+"code": "356680",
+"ret": 29.9,
+"value": 3328,
+"theme": "보안주(정보)",
+"reason": "뉴스: 엑스게이트, 차세대 방화벽 기술력 입증…양자보안 적용 확대"
+},
+{
+"name": "HD현대일렉트릭",
+"code": "267260",
+"ret": 20.69,
+"value": 3147,
+"theme": "전력설비",
+"reason": "테마: 전력설비"
+},
+{
+"name": "효성중공업",
+"code": "298040",
+"ret": 13.61,
+"value": 2979,
+"theme": "전력설비",
+"reason": "테마: 전력설비"
+}
+]
+}
