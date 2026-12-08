@@ -1,0 +1,253 @@
+{
+"date": "20261208",
+"kospi": 2.0,
+"kosdaq": 3.15,
+"adv": 1995,
+"dec": 380,
+"flat": 55,
+"limit_up": 8,
+"limit_down": 1,
+"value_total": 203713,
+"hot": [
+{
+"name": "보안주(정보)",
+"n": 7,
+"lead": "인스피언",
+"lead_ret": 29.95,
+"second": "에스피소프트",
+"second_ret": 29.95
+},
+{
+"name": "AI 챗봇(챗GPT 등)",
+"n": 5,
+"lead": "에스피소프트",
+"lead_ret": 29.95,
+"second": "솔트룩스",
+"second_ret": 29.71
+},
+{
+"name": "통신장비",
+"n": 5,
+"lead": "파이오링크",
+"lead_ret": 16.83,
+"second": "RFHIC",
+"second_ret": 14.33
+}
+],
+"themes": [
+{
+"name": "AI 챗봇(챗GPT 등)",
+"n": 30,
+"avg": 7.78,
+"up5": 17,
+"lead": "코난테크놀로지",
+"lead_ret": 29.96,
+"second": "에스피소프트",
+"second_ret": 29.95
+},
+{
+"name": "2차전지(나트륨이온)",
+"n": 8,
+"avg": 7.36,
+"up5": 6,
+"lead": "더블유씨피",
+"lead_ret": 11.83,
+"second": "에코프로비엠",
+"second_ret": 11.02
+},
+{
+"name": "철강 주요종목",
+"n": 11,
+"avg": 5.94,
+"up5": 6,
+"lead": "현대제철",
+"lead_ret": 13.5,
+"second": "세아제강",
+"second_ret": 8.29
+},
+{
+"name": "2차전지(전고체)",
+"n": 30,
+"avg": 5.82,
+"up5": 15,
+"lead": "레이크머티리얼즈",
+"lead_ret": 21.09,
+"second": "이수스페셜티케미컬",
+"second_ret": 20.5
+},
+{
+"name": "탈 플라스틱(친환경/생분해성 등)",
+"n": 8,
+"avg": 5.78,
+"up5": 3,
+"lead": "디아이씨",
+"lead_ret": 23.27,
+"second": "진영",
+"second_ret": 6.18
+},
+{
+"name": "강관업체(Steel pipe)",
+"n": 11,
+"avg": 5.46,
+"up5": 4,
+"lead": "휴스틸",
+"lead_ret": 15.44,
+"second": "이렘",
+"second_ret": 9.78
+},
+{
+"name": "해운",
+"n": 6,
+"avg": 5.17,
+"up5": 1,
+"lead": "STX그린로지스",
+"lead_ret": 29.84,
+"second": "KSS해운",
+"second_ret": 1.91
+},
+{
+"name": "페인트",
+"n": 8,
+"avg": 5.06,
+"up5": 3,
+"lead": "KCC",
+"lead_ret": 11.14,
+"second": "AK홀딩스",
+"second_ret": 11.11
+},
+{
+"name": "리튬",
+"n": 21,
+"avg": 5.0,
+"up5": 11,
+"lead": "새빗켐",
+"lead_ret": 10.0,
+"second": "LG화학",
+"second_ret": 8.89
+},
+{
+"name": "남-북-러 가스관사업",
+"n": 13,
+"avg": 4.99,
+"up5": 5,
+"lead": "휴스틸",
+"lead_ret": 15.44,
+"second": "디케이락",
+"second_ret": 8.78
+},
+{
+"name": "니켈",
+"n": 13,
+"avg": 4.92,
+"up5": 5,
+"lead": "LG화학",
+"lead_ret": 8.89,
+"second": "에코프로머티",
+"second_ret": 8.8
+},
+{
+"name": "석유화학",
+"n": 18,
+"avg": 4.83,
+"up5": 9,
+"lead": "롯데케미칼",
+"lead_ret": 9.12,
+"second": "LG화학",
+"second_ret": 8.89
+}
+],
+"themes_worst": [
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 26,
+"avg": -3.37,
+"up5": 2,
+"lead": "한울소재과학",
+"lead_ret": 7.42,
+"second": "쏠리드",
+"second_ret": 6.2
+},
+{
+"name": "항공/저가 항공사(LCC)",
+"n": 9,
+"avg": -2.03,
+"up5": 1,
+"lead": "AK홀딩스",
+"lead_ret": 11.11,
+"second": "에어부산",
+"second_ret": -0.23
+},
+{
+"name": "애플페이",
+"n": 8,
+"avg": -0.36,
+"up5": 1,
+"lead": "NHN KCP",
+"lead_ret": 5.41,
+"second": "KG이니시스",
+"second_ret": 2.73
+},
+{
+"name": "음원/음반",
+"n": 15,
+"avg": -0.22,
+"up5": 0,
+"lead": "더핑크퐁컴퍼니",
+"lead_ret": 2.55,
+"second": "다날",
+"second_ret": 2.52
+},
+{
+"name": "블록체인",
+"n": 23,
+"avg": -0.14,
+"up5": 2,
+"lead": "삼성에스디에스",
+"lead_ret": 6.68,
+"second": "LG",
+"second_ret": 5.33
+}
+],
+"leaders": [
+{
+"name": "에스피소프트",
+"code": "443670",
+"ret": 29.95,
+"value": 3409,
+"theme": "보안주(정보)",
+"reason": "뉴스: [서울데이터랩]코스닥 거래상위 종목 혼조…에스피소프트·하나에어로..."
+},
+{
+"name": "에이엘로봇",
+"code": "471800",
+"ret": 22.37,
+"value": 2907,
+"theme": "2026 하반기 신규상장",
+"reason": "테마: 2026 하반기 신규상장"
+},
+{
+"name": "하나에어로",
+"code": "271160",
+"ret": 11.8,
+"value": 1690,
+"theme": "우주항공산업(누리호/인공위성 등)",
+"reason": "테마: 우주항공산업(누리호/인공위성 등)"
+},
+{
+"name": "이글루",
+"code": "067920",
+"ret": 28.72,
+"value": 1213,
+"theme": "보안주(정보)",
+"reason": "테마: 핀테크(FinTech)"
+},
+{
+"name": "윈스테크넷",
+"code": "136540",
+"ret": 14.26,
+"value": 987,
+"theme": "보안주(정보)",
+"reason": "테마: 키오스크(KIOSK)"
+}
+]
+}
