@@ -3,7 +3,7 @@ import os, re, sys, datetime as dt
 import pandas as pd
 from config import CFG, PROFILE, SPLIT, LOSS_STREAK, REDUCE_DAYS, REDUCE_TO
 import market_data as md
-from telegram import send, updates
+from telegram import send, updates, private
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = f"{HERE}/records"
@@ -142,7 +142,7 @@ def main():
         name = next((k for k, v in names.items() if v == b["code"]), b["code"])
         close = day.c.iloc[-1]
         slip = (buy / close - 1) * 100
-        msg.append(guide(name, b["code"], buy, b["qty"]) + f"\n   체결 오차: 종가 {close:,.0f}원 대비 {slip:+.2f}%")
+        msg.append(private(guide(name, b["code"], buy, b["qty"]) + f"\n   체결 오차: 종가 {close:,.0f}원 대비 {slip:+.2f}%"))
         rows.append(dict(date=md.today(), code=b["code"], name=name, qty=b["qty"], buy=buy, close=close, slip=round(slip, 3)))
     if not buys:
         msg.append("오늘 손으로 산 기록 없음 (운용 지침 v1: 종가베팅은 모의 계좌에서 봇이 자동 매매)")
@@ -192,9 +192,9 @@ def main():
         send(f"(15분봉 MACD·일목 단타 모의 실패: {e})")
     try:
         import real
-        send(real.section(msgs, L), html=True)
+        send(real.section(msgs, L), html=True, share=False)   # 실제 계좌: 같이 보는 방에 안 보냄
     except Exception as e:
-        send(f"(실제 계좌 정리 실패: {e})")
+        send(f"(실제 계좌 정리 실패: {e})", share=False)
 
 
 if __name__ == "__main__":

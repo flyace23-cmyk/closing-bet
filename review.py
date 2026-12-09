@@ -130,17 +130,18 @@ def weekly(m=None):
     out.append(_stat(mw[mw.kind == "후보"].ret if len(mw) else None, "• 알려준 후보를 다 샀다면"))
     out.append(_stat(mw[mw.kind == "쉰 날"].ret if len(mw) else None, "• 쉰 날 후보를 샀다면"))
     tw = wk(t, "sell_date")
-    out.append(_stat(tw.ret if len(tw) else None, "• 내 실제 매매"))
+    from telegram import private   # 내 실제 매매는 같이 보는 방에 안 보냄
+    out.append(private(_stat(tw.ret if len(tw) else None, "• 내 실제 매매")))
     if len(tw) and "slip" in tw:
         sl = tw.slip.astype(float).mean()
-        out.append(f"• 평균 체결 오차 {sl:+.2f}% " + ("(0.2% 넘음: 주문 방법 점검)" if sl > 0.2 else "(괜찮음)"))
+        out.append(private(f"• 평균 체결 오차 {sl:+.2f}% " + ("(0.2% 넘음: 주문 방법 점검)" if sl > 0.2 else "(괜찮음)")))
     rw = wk(rk, "date")
     if len(rw):
         out.append(f"• 15:10 선택과 마감 1·2등 일치 {rw.match.astype(int).sum()}/{rw.picked.astype(int).sum()}")
     if len(mw) and len(tw):
         miss = set(mw[mw.kind == "후보"].code) - set(tw.code)
         if miss:
-            out.append("• 알림은 왔는데 안 산 종목: " + ", ".join(mw[mw.code.isin(miss)].name.unique()))
+            out.append(private("• 알림은 왔는데 안 산 종목: " + ", ".join(mw[mw.code.isin(miss)].name.unique())))
     return "\n".join(out)
 
 

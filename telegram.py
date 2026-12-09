@@ -59,8 +59,74 @@ def _archive(text, html):
         pass
 
 
-def send(text, html=False):
-    """html=True 이면 <b>굵게</b>, <pre>줄 맞춤</pre> 같은 텔레그램 서식을 씀"""
+# ── 같이 보는 방(아버지와 공유) 함께 보내기 (12/9 정훈 요청) ──
+# 모든 알림을 같이 보는 방에도 보낸다. 단, 내 실제 계좌 내용은 빼고 보낸다.
+#  - 계좌 내용 부분은 private("...") 로 감싸 두면 같이 보는 방 사본에서만 지워진다
+#  - 통째로 계좌 메시지면 send(..., share=False)
+#  - 잠시 끄려면 records/share_off.txt 파일을 만든다
+P_A, P_B = "\u27e6개인\u27e7", "\u27e6/개인\u27e7"
+SHARE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "records", "share_chat_id.txt")
+SHARE_OFF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "records", "share_off.txt")
+
+
+def private(s):
+    """같이 보는 방에는 안 보낼 부분 (실제 계좌·평단·내 매매)"""
+    return f"{P_A}{s}{P_B}" if s else s
+
+
+def _owner_text(text):
+    return text.replace(P_A, "").replace(P_B, "")
+
+
+def _public_text(text):
+    import re as _re
+    t = _re.sub(_re.escape(P_A) + r".*?" + _re.escape(P_B), "", text, flags=_re.S)
+    t = _re.sub(r"\n{3,}", "\n\n", t).strip()
+    return t
+
+
+def share_chat():
+    c = os.environ.get("TELEGRAM_SHARE_CHAT_ID")
+    if c:
+        return c
+    if os.path.exists(SHARE_FILE):
+        return open(SHARE_FILE).read().strip() or None
+    return None
+
+
+def _post(chat, part, html):
+    data = dict(chat_id=chat, text=part, disable_web_page_preview="true")
+    if html:
+        data["parse_mode"] = "HTML"
+    r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=15)
+    if html and not r.json().get("ok"):   # 서식 오류면 서식 없이 다시 보냄
+        import re as _re
+        data.pop("parse_mode"); data["text"] = _re.sub(r"<[^>]+>", "", part).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=15)
+
+
+def send_share(text, html=False):
+    """같이 보는 방에만 보냄 (계좌 부분은 지움). 방을 못 찾으면 조용히 넘어감"""
+    if os.environ.get("PREVIEW") or os.path.exists(SHARE_OFF) or not TOKEN:
+        return False
+    chat = share_chat()
+    pub = _public_text(text)
+    if not chat or not pub or str(chat) == str(chat_id()):
+        return False
+    try:
+        for part in _chunks(pub):
+            _post(chat, part, html)
+        return True
+    except Exception as e:
+        print("같이 보는 방 전송 실패:", e)
+        return False
+
+
+def send(text, html=False, share=True):
+    """html=True 이면 <b>굵게</b>, <pre>줄 맞춤</pre> 같은 텔레그램 서식을 씀.
+    share=True 이면 같이 보는 방에도 보냄 (private() 부분은 빼고)"""
+    full = text
+    text = _owner_text(text)
     if not os.environ.get("PREVIEW") and not text.startswith("🧪") and not text.startswith("✅ 종가베팅 봇 연결"):
         _archive(text, html)
     if os.environ.get("PREVIEW"):
@@ -69,14 +135,9 @@ def send(text, html=False):
         print("----- (텔레그램 설정 없음: 화면 출력) -----\n" + text)
         return
     for part in _chunks(text):
-        data = dict(chat_id=CHAT, text=part)
-        if html:
-            data["parse_mode"] = "HTML"
-        r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=15)
-        if html and not r.json().get("ok"):   # 서식 오류면 서식 없이 다시 보냄
-            import re as _re
-            data.pop("parse_mode"); data["text"] = _re.sub(r"<[^>]+>", "", part).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-            requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=15)
+        _post(CHAT, part, html)
+    if share:
+        send_share(full, html)
 
 
 def updates():

@@ -465,7 +465,7 @@ def evening_section(msgs=None):
         mine = pd.concat([mine, pd.DataFrame([dict(date=md.today(), code=a["code"], name=code2name.get(a["code"], a["code"]),
                                                    qty=a["qty"], buy=a["price"] or d.c.iloc[-1], pivot=piv, status="보유",
                                                    end_date="", why="", ret=None)])], ignore_index=True)
-        lines.append(f"📝 중기 매수 기록: {code2name.get(a['code'], a['code'])} {a['qty']}주")
+        lines.append(_priv(f"📝 중기 매수 기록: {code2name.get(a['code'], a['code'])} {a['qty']}주"))
     for key in sold:
         code = key if re.match(r"^\d{6}$", key) else names.get(key)
         mine.loc[(mine.code == code) & (mine.status == "보유"), ["status", "end_date", "why"]] = ["종료", md.today(), "직접 매도"]
@@ -482,7 +482,7 @@ def evening_section(msgs=None):
         else:
             todo.append(_todo(p["name"], st, float(p.buy), int(p.qty)))
     if todo:
-        lines.append("📌 내 중기 종목\n" + "\n".join(todo))
+        lines.append(_priv("📌 내 중기 종목\n" + "\n".join(todo)))   # 내 실제 종목: 같이 보는 방에는 안 보냄
 
     # 4) 모의 기록 갱신·성적
     for i, p in log[log.status == "보유"].iterrows():
@@ -496,6 +496,14 @@ def evening_section(msgs=None):
                      f"   (백테스트 기대: 승률 25~31%, 평균 +3~6%. 3번 중 2번 손절이 정상)")
     log.to_csv(LOG, index=False); mine.to_csv(MINE, index=False)
     return "\n".join(lines)
+
+
+def _priv(s):
+    try:
+        from telegram import private
+        return private(s)
+    except Exception:
+        return s
 
 
 if __name__ == "__main__":
