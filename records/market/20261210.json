@@ -1,0 +1,253 @@
+{
+"date": "20261210",
+"kospi": 1.71,
+"kosdaq": 1.26,
+"adv": 1305,
+"dec": 993,
+"flat": 126,
+"limit_up": 4,
+"limit_down": 0,
+"value_total": 291580,
+"hot": [
+{
+"name": "자동차부품",
+"n": 5,
+"lead": "삼현",
+"lead_ret": 23.8,
+"second": "한라캐스트",
+"second_ret": 22.23
+},
+{
+"name": "유전자 치료제/분석",
+"n": 4,
+"lead": "제이에스링크",
+"lead_ret": 16.17,
+"second": "코오롱생명과학",
+"second_ret": 13.87
+},
+{
+"name": "메타버스(Metaverse)",
+"n": 3,
+"lead": "자이언트스텝",
+"lead_ret": 29.99,
+"second": "버넥트",
+"second_ret": 18.83
+}
+],
+"themes": [
+{
+"name": "캐릭터상품",
+"n": 8,
+"avg": 6.08,
+"up5": 2,
+"lead": "손오공",
+"lead_ret": 29.94,
+"second": "더핑크퐁컴퍼니",
+"second_ret": 19.78
+},
+{
+"name": "NI(네트워크통합)",
+"n": 7,
+"avg": 4.96,
+"up5": 4,
+"lead": "에스넷",
+"lead_ret": 11.75,
+"second": "오파스넷",
+"second_ret": 8.04
+},
+{
+"name": "전자결제(전자화폐)",
+"n": 13,
+"avg": 4.65,
+"up5": 5,
+"lead": "한국정보통신",
+"lead_ret": 14.32,
+"second": "NHN KCP",
+"second_ret": 10.12
+},
+{
+"name": "뉴로모픽 반도체",
+"n": 7,
+"avg": 4.34,
+"up5": 2,
+"lead": "오픈엣지테크놀로지",
+"lead_ret": 12.22,
+"second": "에이직랜드",
+"second_ret": 12.09
+},
+{
+"name": "퓨리오사AI",
+"n": 10,
+"avg": 4.25,
+"up5": 3,
+"lead": "아이티센글로벌",
+"lead_ret": 11.85,
+"second": "DSC인베스트먼트",
+"second_ret": 8.61
+},
+{
+"name": "웹툰",
+"n": 14,
+"avg": 3.9,
+"up5": 3,
+"lead": "이스트에이드",
+"lead_ret": 29.8,
+"second": "NHN",
+"second_ret": 6.27
+},
+{
+"name": "피지컬 AI/휴머노이드 로봇",
+"n": 46,
+"avg": 3.84,
+"up5": 11,
+"lead": "삼현",
+"lead_ret": 23.8,
+"second": "한라캐스트",
+"second_ret": 22.23
+},
+{
+"name": "광통신(광케이블/광섬유 등)",
+"n": 15,
+"avg": 3.55,
+"up5": 4,
+"lead": "우리넷",
+"lead_ret": 14.94,
+"second": "대한광통신",
+"second_ret": 8.91
+},
+{
+"name": "창투사",
+"n": 19,
+"avg": 3.48,
+"up5": 6,
+"lead": "SV인베스트먼트",
+"lead_ret": 29.0,
+"second": "스톤브릿지벤처스",
+"second_ret": 16.13
+},
+{
+"name": "재택근무/스마트워크",
+"n": 15,
+"avg": 3.23,
+"up5": 6,
+"lead": "에스넷",
+"lead_ret": 11.75,
+"second": "세종텔레콤",
+"second_ret": 11.23
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 3.2,
+"up5": 1,
+"lead": "쿠콘",
+"lead_ret": 5.64,
+"second": "유라클",
+"second_ret": 4.71
+},
+{
+"name": "스테이블코인",
+"n": 24,
+"avg": 3.18,
+"up5": 6,
+"lead": "아이티센글로벌",
+"lead_ret": 11.85,
+"second": "드림시큐리티",
+"second_ret": 11.14
+}
+],
+"themes_worst": [
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": -3.49,
+"up5": 0,
+"lead": "성우전자",
+"lead_ret": 0.0,
+"second": "옴니시스템",
+"second_ret": -1.06
+},
+{
+"name": "태풍 및 장마",
+"n": 9,
+"avg": -1.64,
+"up5": 0,
+"lead": "동방아그로",
+"lead_ret": 0.54,
+"second": "조비",
+"second_ret": 0.11
+},
+{
+"name": "철강 주요종목",
+"n": 11,
+"avg": -1.44,
+"up5": 0,
+"lead": "POSCO홀딩스",
+"lead_ret": -0.17,
+"second": "KG스틸",
+"second_ret": -0.22
+},
+{
+"name": "손해보험",
+"n": 8,
+"avg": -1.2,
+"up5": 0,
+"lead": "롯데손해보험",
+"lead_ret": 0.19,
+"second": "한화손해보험",
+"second_ret": 0.0
+},
+{
+"name": "해운",
+"n": 6,
+"avg": -1.08,
+"up5": 0,
+"lead": "HMM",
+"lead_ret": 0.0,
+"second": "대한해운",
+"second_ret": -0.23
+}
+],
+"leaders": [
+{
+"name": "삼현",
+"code": "437730",
+"ret": 23.8,
+"value": 3698,
+"theme": "자동차부품",
+"reason": "공시: 주식등의대량보유상황보고서(약식)"
+},
+{
+"name": "안랩",
+"code": "053800",
+"ret": 10.45,
+"value": 2098,
+"theme": "보안주(정보)",
+"reason": "뉴스: 안랩, AX 트러스트상 수상"
+},
+{
+"name": "한라캐스트",
+"code": "125490",
+"ret": 22.23,
+"value": 1976,
+"theme": "자동차부품",
+"reason": "테마: 피지컬 AI/휴머노이드 로봇"
+},
+{
+"name": "코오롱티슈진",
+"code": "950160",
+"ret": 30.0,
+"value": 1483,
+"theme": "고령화 사회(노인복지)",
+"reason": "뉴스: 코오롱티슈진, 하한가 이후 이틀째 반등…장중 25%↑ [종목NOW]"
+},
+{
+"name": "한국정보통신",
+"code": "025770",
+"ret": 14.32,
+"value": 1466,
+"theme": "애플페이",
+"reason": "뉴스: 한국정보통신법학회, 15일 동계 학술대회…첫 학술상 시상"
+}
+]
+}
