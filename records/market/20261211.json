@@ -1,0 +1,253 @@
+{
+"date": "20261211",
+"kospi": -5.36,
+"kosdaq": -3.53,
+"adv": 505,
+"dec": 1856,
+"flat": 61,
+"limit_up": 3,
+"limit_down": 0,
+"value_total": 200617,
+"hot": [
+{
+"name": "로봇(산업용/협동로봇 등)",
+"n": 6,
+"lead": "브릴스",
+"lead_ret": 29.26,
+"second": "케이엔알시스템",
+"second_ret": 23.63
+},
+{
+"name": "자동차부품",
+"n": 6,
+"lead": "한국피아이엠",
+"lead_ret": 18.93,
+"second": "화신정공",
+"second_ret": 16.94
+},
+{
+"name": "피지컬 AI/휴머노이드 로봇",
+"n": 3,
+"lead": "인텔리빅스",
+"lead_ret": 29.96,
+"second": "케이엔알시스템",
+"second_ret": 23.63
+}
+],
+"themes": [
+{
+"name": "애플페이",
+"n": 8,
+"avg": 1.23,
+"up5": 1,
+"lead": "NHN KCP",
+"lead_ret": 11.13,
+"second": "엑스플러스",
+"second_ret": 3.58
+},
+{
+"name": "항공/저가 항공사(LCC)",
+"n": 9,
+"avg": 1.03,
+"up5": 2,
+"lead": "제주항공",
+"lead_ret": 10.25,
+"second": "진에어",
+"second_ret": 5.08
+},
+{
+"name": "미디어(방송/신문)",
+"n": 12,
+"avg": 0.53,
+"up5": 1,
+"lead": "애니플러스",
+"lead_ret": 11.52,
+"second": "YTN",
+"second_ret": 1.68
+},
+{
+"name": "육계",
+"n": 9,
+"avg": 0.31,
+"up5": 1,
+"lead": "푸드나무",
+"lead_ret": 10.02,
+"second": "팜스토리",
+"second_ret": 0.09
+},
+{
+"name": "피지컬 AI/휴머노이드 로봇",
+"n": 46,
+"avg": 0.21,
+"up5": 3,
+"lead": "인텔리빅스",
+"lead_ret": 29.96,
+"second": "케이엔알시스템",
+"second_ret": 23.63
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": 0.15,
+"up5": 1,
+"lead": "유비벨록스",
+"lead_ret": 18.76,
+"second": "성우전자",
+"second_ret": -1.9
+},
+{
+"name": "자동차부품",
+"n": 144,
+"avg": 0.01,
+"up5": 8,
+"lead": "한국피아이엠",
+"lead_ret": 18.93,
+"second": "화신정공",
+"second_ret": 16.94
+},
+{
+"name": "웹툰",
+"n": 14,
+"avg": -0.01,
+"up5": 1,
+"lead": "이스트에이드",
+"lead_ret": 30.0,
+"second": "대원미디어",
+"second_ret": 2.6
+},
+{
+"name": "CCTV＆DVR",
+"n": 8,
+"avg": -0.06,
+"up5": 1,
+"lead": "비츠로시스",
+"lead_ret": 11.49,
+"second": "아이디스",
+"second_ret": 1.73
+},
+{
+"name": "CCTV＆DVR",
+"n": 8,
+"avg": -0.06,
+"up5": 1,
+"lead": "비츠로시스",
+"lead_ret": 11.49,
+"second": "아이디스",
+"second_ret": 1.73
+},
+{
+"name": "무선충전기술",
+"n": 12,
+"avg": -0.1,
+"up5": 1,
+"lead": "웰킵스하이텍",
+"lead_ret": 29.81,
+"second": "알에프텍",
+"second_ret": 3.56
+},
+{
+"name": "탈 플라스틱(친환경/생분해성 등)",
+"n": 8,
+"avg": -0.2,
+"up5": 0,
+"lead": "씨티케이",
+"lead_ret": 3.4,
+"second": "디아이씨",
+"second_ret": 1.15
+}
+],
+"themes_worst": [
+{
+"name": "반도체 기판(FC-BGA/PCB/MLB 등)",
+"n": 14,
+"avg": -5.95,
+"up5": 0,
+"lead": "코리아써키트",
+"lead_ret": -0.52,
+"second": "태성",
+"second_ret": -1.0
+},
+{
+"name": "S7(삼성전자/SK하이닉스 등)",
+"n": 6,
+"avg": -5.67,
+"up5": 0,
+"lead": "삼성물산",
+"lead_ret": -3.22,
+"second": "삼성전자",
+"second_ret": -4.65
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 27,
+"avg": -5.4,
+"up5": 0,
+"lead": "쏠리드",
+"lead_ret": 4.55,
+"second": "우리넷",
+"second_ret": -0.25
+},
+{
+"name": "마이크로 LED",
+"n": 9,
+"avg": -5.32,
+"up5": 0,
+"lead": "영우디에스피",
+"lead_ret": -1.49,
+"second": "서울반도체",
+"second_ret": -2.97
+},
+{
+"name": "전선",
+"n": 8,
+"avg": -5.11,
+"up5": 0,
+"lead": "LS에코에너지",
+"lead_ret": -2.22,
+"second": "KBI메탈",
+"second_ret": -3.59
+}
+],
+"leaders": [
+{
+"name": "한국피아이엠",
+"code": "448900",
+"ret": 18.93,
+"value": 1334,
+"theme": "로봇(산업용/협동로봇 등)",
+"reason": "뉴스: 한국피아이엠, 美 휴머노이드 부품 공급에 20%대 급등[핫종목]"
+},
+{
+"name": "화신정공",
+"code": "126640",
+"ret": 16.94,
+"value": 800,
+"theme": "자동차부품",
+"reason": "공시: 주주명부폐쇄기간또는기준일설정"
+},
+{
+"name": "NHN KCP",
+"code": "060250",
+"ret": 11.13,
+"value": 718,
+"theme": "애플페이",
+"reason": "테마: 애플페이"
+},
+{
+"name": "브릴스",
+"code": "468670",
+"ret": 29.26,
+"value": 683,
+"theme": "로봇(산업용/협동로봇 등)",
+"reason": "테마: 로봇(산업용/협동로봇 등)"
+},
+{
+"name": "솔트룩스",
+"code": "304100",
+"ret": 15.67,
+"value": 569,
+"theme": "지능형로봇/인공지능(AI)",
+"reason": "테마: 지능형로봇/인공지능(AI)"
+}
+]
+}
