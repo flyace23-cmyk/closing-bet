@@ -1,0 +1,253 @@
+{
+"date": "20261214",
+"kospi": 1.32,
+"kosdaq": 3.71,
+"adv": 1871,
+"dec": 474,
+"flat": 81,
+"limit_up": 10,
+"limit_down": 0,
+"value_total": 179618,
+"hot": [
+{
+"name": "보안주(정보)",
+"n": 10,
+"lead": "휴네시온",
+"lead_ret": 30.0,
+"second": "샌즈랩",
+"second_ret": 29.97
+},
+{
+"name": "자동차부품",
+"n": 3,
+"lead": "유니켐",
+"lead_ret": 22.1,
+"second": "태양금속",
+"second_ret": 20.14
+},
+{
+"name": "의료기기",
+"n": 3,
+"lead": "클래시스",
+"lead_ret": 23.64,
+"second": "스카이랩스",
+"second_ret": 18.03
+}
+],
+"themes": [
+{
+"name": "보안주(정보)",
+"n": 50,
+"avg": 9.0,
+"up5": 28,
+"lead": "휴네시온",
+"lead_ret": 30.0,
+"second": "샌즈랩",
+"second_ret": 29.97
+},
+{
+"name": "항공/저가 항공사(LCC)",
+"n": 8,
+"avg": 8.2,
+"up5": 6,
+"lead": "트리니티항공",
+"lead_ret": 16.85,
+"second": "에어부산",
+"second_ret": 16.31
+},
+{
+"name": "딥페이크(deepfake)",
+"n": 13,
+"avg": 7.66,
+"up5": 5,
+"lead": "샌즈랩",
+"lead_ret": 29.97,
+"second": "파수AI",
+"second_ret": 26.56
+},
+{
+"name": "블록체인",
+"n": 23,
+"avg": 7.34,
+"up5": 10,
+"lead": "유수홀딩스",
+"lead_ret": 30.0,
+"second": "한국전자인증",
+"second_ret": 29.88
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 6.29,
+"up5": 2,
+"lead": "쿠콘",
+"lead_ret": 15.13,
+"second": "코나아이",
+"second_ret": 8.95
+},
+{
+"name": "토스(toss)",
+"n": 6,
+"avg": 6.09,
+"up5": 2,
+"lead": "한국전자인증",
+"lead_ret": 29.88,
+"second": "대신정보통신",
+"second_ret": 5.06
+},
+{
+"name": "재택근무/스마트워크",
+"n": 15,
+"avg": 5.91,
+"up5": 5,
+"lead": "휴네시온",
+"lead_ret": 30.0,
+"second": "파수AI",
+"second_ret": 26.56
+},
+{
+"name": "일자리(취업)",
+"n": 9,
+"avg": 5.81,
+"up5": 4,
+"lead": "데이원컴퍼니",
+"lead_ret": 27.43,
+"second": "원티드랩",
+"second_ret": 7.98
+},
+{
+"name": "면역항암제",
+"n": 34,
+"avg": 5.59,
+"up5": 14,
+"lead": "넥스아이",
+"lead_ret": 29.73,
+"second": "에이비엘바이오",
+"second_ret": 26.02
+},
+{
+"name": "마이데이터",
+"n": 12,
+"avg": 5.49,
+"up5": 4,
+"lead": "파수AI",
+"lead_ret": 26.56,
+"second": "파이오링크",
+"second_ret": 21.18
+},
+{
+"name": "제대혈",
+"n": 5,
+"avg": 5.38,
+"up5": 3,
+"lead": "차바이오텍",
+"lead_ret": 7.49,
+"second": "메디포스트",
+"second_ret": 6.87
+},
+{
+"name": "피팅(관이음쇠)/밸브",
+"n": 9,
+"avg": 5.33,
+"up5": 3,
+"lead": "디케이락",
+"lead_ret": 13.77,
+"second": "한국선재",
+"second_ret": 7.49
+}
+],
+"themes_worst": [
+{
+"name": "손해보험",
+"n": 8,
+"avg": -1.19,
+"up5": 0,
+"lead": "롯데손해보험",
+"lead_ret": 0.38,
+"second": "한화손해보험",
+"second_ret": -0.15
+},
+{
+"name": "해운",
+"n": 6,
+"avg": -1.0,
+"up5": 0,
+"lead": "KSS해운",
+"lead_ret": 0.67,
+"second": "흥아해운",
+"second_ret": 0.33
+},
+{
+"name": "LPG(액화석유가스)",
+"n": 9,
+"avg": -0.91,
+"up5": 0,
+"lead": "극동유화",
+"lead_ret": 1.51,
+"second": "흥구석유",
+"second_ret": 1.49
+},
+{
+"name": "육계",
+"n": 9,
+"avg": -0.36,
+"up5": 0,
+"lead": "체리부로",
+"lead_ret": 3.45,
+"second": "하림",
+"second_ret": 0.57
+},
+{
+"name": "윤활유",
+"n": 7,
+"avg": -0.15,
+"up5": 0,
+"lead": "극동유화",
+"lead_ret": 1.51,
+"second": "흥구석유",
+"second_ret": 1.49
+}
+],
+"leaders": [
+{
+"name": "안랩",
+"code": "053800",
+"ret": 23.95,
+"value": 3062,
+"theme": "보안주(정보)",
+"reason": "뉴스: \"국가배후 해킹부터 AI 자율 침투까지\"…안랩, 사이버 위협 대응 공로..."
+},
+{
+"name": "한국전자인증",
+"code": "041460",
+"ret": 29.88,
+"value": 1787,
+"theme": "보안주(정보)",
+"reason": "공시: 주주명부폐쇄기간또는기준일설정"
+},
+{
+"name": "화신정공",
+"code": "126640",
+"ret": 16.51,
+"value": 1612,
+"theme": "자동차부품",
+"reason": "테마: 자동차부품"
+},
+{
+"name": "한국정보통신",
+"code": "025770",
+"ret": 10.05,
+"value": 1246,
+"theme": "애플페이",
+"reason": "공시: 주주명부폐쇄기간또는기준일설정"
+},
+{
+"name": "에이비엘바이오",
+"code": "298380",
+"ret": 26.02,
+"value": 822,
+"theme": "치매",
+"reason": "뉴스: 에이비엘바이오 \"내년 신약플랫폼 경쟁력 뽐낼 것…자체 임상 순항\""
+}
+]
+}
