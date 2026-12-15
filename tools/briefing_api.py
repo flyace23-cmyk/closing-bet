@@ -32,6 +32,12 @@ def call(messages, system):
 
 
 def main():
+    req = urllib.request.Request("https://api.anthropic.com/v1/models?limit=1",
+        headers={"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": "2023-06-01"})
+    try:
+        urllib.request.urlopen(req, timeout=30).read(); print("키 확인 OK", file=sys.stderr)
+    except Exception as e:
+        raise RuntimeError(f"ANTHROPIC_API_KEY 확인 실패: {e}")
     now = dt.datetime.now(KST)
     day = now.strftime("%Y%m%d")
     out_path = os.path.join(ROOT, "records", "briefing", f"{day}.md")
