@@ -1,0 +1,47 @@
+name: briefing-api
+# 장전 뉴스 브리핑을 Claude API로 쓰고 바로 같이 보는 방으로 보냄 (평일 08:10 KST쯤 시작)
+# 비용: Max 요금제의 월 Claude API 크레딧. 필요한 비밀 값: ANTHROPIC_API_KEY
+# 예비: Claude 예약 작업이 08:45쯤 records/briefing/오늘.md 가 없을 때만 대신 씀
+on:
+  schedule:
+    - cron: "8 23 * * 0-4"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: briefing
+jobs:
+  write-and-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: write
+        id: write
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          out=$(python tools/briefing_api.py)
+          echo "$out"
+          case "$out" in OK*) echo "made=1" >> "$GITHUB_OUTPUT";; esac
+      - name: save brief
+        if: steps.write.outputs.made == '1'
+        run: |
+          git config user.name "flyace23-cmyk" && git config user.email "flyace23@gmail.com"
+          git add records/briefing
+          git commit -m "briefing $(TZ=Asia/Seoul date +%Y%m%d) (API)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+      - name: send
+        if: steps.write.outputs.made == '1'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_SHARE_CHAT_ID: ${{ secrets.TELEGRAM_SHARE_CHAT_ID }}
+        run: python briefing_send.py
+      - name: save sent
+        if: always() && steps.write.outputs.made == '1'
+        run: |
+          git add records || true
+          git diff --cached --quiet || (git commit -m "briefing sent $(TZ=Asia/Seoul date +%F)" && git pull --rebase origin main && git push origin HEAD:main)
