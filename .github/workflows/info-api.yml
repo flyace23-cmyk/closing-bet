@@ -1,0 +1,49 @@
+name: info-api
+# 주식 정보 정리 (장 전 · 종가 판단 전 · 장 마감) — Claude API로 쓰고 개인 방·같이 보는 방으로 보냄 (12/15)
+# 비용: Max 요금제의 월 Claude API 크레딧. 필요한 비밀 값: ANTHROPIC_API_KEY (+ 기존 텔레그램 값)
+# 예비: Claude 예약 작업이 records/info/오늘_종류.md 가 없을 때만 대신 씀
+on:
+  schedule:
+    - cron: "20 23 * * 0-4"   # 장 전 08:20 KST
+    - cron: "30 5 * * 1-5"    # 종가 판단 전 14:30 KST
+    - cron: "45 6 * * 1-5"    # 장 마감 15:45 KST
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "pre(장 전) / close(종가 판단 전) / after(장 마감)"
+        required: true
+        default: after
+permissions:
+  contents: write
+concurrency:
+  group: info-api
+  cancel-in-progress: false
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: kind
+        id: k
+        run: |
+          case "${{ github.event.schedule }}" in
+            "20 23 * * 0-4") k=pre;; "30 5 * * 1-5") k=close;; "45 6 * * 1-5") k=after;; *) k="${{ github.event.inputs.kind }}";;
+          esac
+          echo "kind=$k" >> "$GITHUB_OUTPUT"; echo "종류: $k"
+      - name: write and send
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_SHARE_CHAT_ID: ${{ secrets.TELEGRAM_SHARE_CHAT_ID }}
+        run: python tools/info_api.py ${{ steps.k.outputs.kind }}
+      - name: save
+        if: always()
+        run: |
+          git config user.name "flyace23-cmyk" && git config user.email "flyace23@gmail.com"
+          git add records/info records/messages 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "info ${{ steps.k.outputs.kind }} $(TZ=Asia/Seoul date +%F)" && for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done)
