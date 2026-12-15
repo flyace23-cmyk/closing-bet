@@ -13,6 +13,10 @@ on:
         description: "pre(장 전) / close(종가 판단 전) / after(장 마감)"
         required: true
         default: after
+      dry:
+        description: "yes면 보내지 않고 결과만 기록 화면에 출력 (시험용)"
+        required: false
+        default: "no"
 permissions:
   contents: write
 concurrency:
@@ -40,7 +44,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_SHARE_CHAT_ID: ${{ secrets.TELEGRAM_SHARE_CHAT_ID }}
-        run: python tools/info_api.py ${{ steps.k.outputs.kind }}
+        run: python tools/info_api.py ${{ steps.k.outputs.kind }} ${{ github.event.inputs.dry == 'yes' && '--dry' || '' }}
       - name: save
         if: always()
         run: |

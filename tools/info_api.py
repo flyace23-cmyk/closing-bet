@@ -180,6 +180,7 @@ record: 구글 문서 기록용 — 종목별 한 줄씩(종목 — 무엇이 �
         print("공유본에 보유 종목 이름이 있어 공유본을 보내지 않음", file=sys.stderr)
         out["share"] = ""
     if dry:
+        print(f"[시험] 텔레그램 글 {len(posts)}개 읽음:", *posts[:3], sep="\n")
         print(json.dumps(out, ensure_ascii=False, indent=1)); return
 
     import telegram as tg
