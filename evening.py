@@ -132,7 +132,7 @@ def main():
     names = {**dict(zip(L.name, L.code)), **names}
     msgs = updates()
     buys = parse(msgs, names)
-    msg = [f"🌙 저녁 정리 ({PROFILE})"]
+    msg = [f"🌙 저녁 정리 {dt.datetime.now(md.KST).strftime('%m/%d')} — 오늘 결과·내일 볼 것"]
     for d in done:
         msg.append(f"어제 {d['name']} → 오늘 시가 {d['sell_open']:,.0f}원, {d['ret']:+.2f}%")
     rows = []
@@ -169,32 +169,35 @@ def main():
         msg.append(after_log.run())
     except Exception as e:
         msg.append(f"(애프터장 기록 실패: {e})")
-    send("\n\n".join(x for x in msg if x))
-    try:
-        import lowbuy
-        send(lowbuy.evening_section(msgs), html=True)
-    except Exception as e:
-        send(f"(저가매수 확인 실패: {e})")
-    try:
+    # 12/15 정훈: 저녁 알림 5~6개를 한 통으로 묶음 (실제 계좌는 같이 보는 방에서 빠지게 private 로 감쌈)
+    import html as _h
+    esc = lambda t: _h.escape(t or "")
+    parts = ["<b>" + esc(msg[0]) + "</b>", esc("\n\n".join(x for x in msg[1:] if x))]
+
+    def add(fn, is_html, label, wrap_private=False):
+        try:
+            t = fn()
+            t = t if is_html else esc(t)
+        except Exception as e:
+            t = esc(f"({label} 실패: {e})")
+        if t:
+            parts.append(private(t) if wrap_private else t)
+
+    def canslim_short():
         import canslim
-        send(canslim.evening_section(msgs))
-    except Exception as e:
-        send(f"(중기 스윙 확인 실패: {e})")
-    try:
-        import leaders
-        send(leaders.evening_section(L), html=True)
-    except Exception as e:
-        send(f"(대장주 복기 실패: {e})")
-    try:
-        import father_mock
-        send(father_mock.daily_section(), html=True)
-    except Exception as e:
-        send(f"(15분봉 MACD·일목 단타 모의 실패: {e})")
-    try:
-        import real
-        send(real.section(msgs, L), html=True, share=False)   # 실제 계좌: 같이 보는 방에 안 보냄
-    except Exception as e:
-        send(f"(실제 계좌 정리 실패: {e})", share=False)
+        t = canslim.evening_section(msgs)
+        if "확정 신호 없음" in t and "새 신호 없음" in t:   # 15:08 알림과 같은 내용이면 한 줄로
+            mk = [l for l in t.splitlines() if l.startswith(("KOSPI", "KOSDAQ"))]
+            return "🟣 중기 스윙(CAN SLIM): 마감 확정 신호 없음 · " + " / ".join(x.split(" (")[0] for x in mk)
+        return t
+
+    imp = __import__
+    add(lambda: imp("lowbuy").evening_section(msgs), True, "저가매수 확인")
+    add(canslim_short, False, "중기 스윙 확인")
+    add(lambda: imp("leaders").evening_section(L), True, "대장주 복기")
+    add(lambda: imp("father_mock").daily_section(), True, "15분봉 MACD·일목 단타 모의")
+    add(lambda: imp("real").section(msgs, L), True, "실제 계좌 정리", wrap_private=True)
+    send("\n\n━━━━━━━━━━\n\n".join(p for p in parts if p), html=True)
 
 
 if __name__ == "__main__":

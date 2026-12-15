@@ -135,7 +135,7 @@ def main():
     ok, mtxt = market_check()
     if ok is None:
         print(mtxt); return
-    head = f"📊 종가베팅 15:10 ({PROFILE})\n{mtxt}"
+    head = f"📊 종가 매수 후보 15:10\n{mtxt}"
     try:
         cal = info.calendar_note()
         if cal:
