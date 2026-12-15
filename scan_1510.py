@@ -150,7 +150,7 @@ def main():
     except Exception as e:
         print("스윙 매도 확인 실패", e)
     if not ok:
-        send(head); _extras(); return
+        send(head + "\n\n━━━━━━━━━━\n\n" + _extras()); return
     try:
         MOOD.update(info.market_mood(md.all_stocks()))
         head += "\n" + MOOD["text"]
@@ -158,16 +158,15 @@ def main():
         print("장세 확인 실패", e)
     df = scan()
     if df.empty:
-        send(head + "\n\n조건에 맞는 종목 없음"); _extras(); return
+        send(head + "\n\n조건에 맞는 종목 없음" + "\n\n━━━━━━━━━━\n\n" + _extras()); return
     picks = df.head(CFG["max_picks"])
     body = "\n\n".join(fmt(p, i + 1) + "\n" + _info_lines(p.code) for i, (_, p) in enumerate(picks.iterrows()))
     more = f"\n\n(그 밖에 {len(df) - len(picks)}종목 더 걸림: " + ", ".join(df.iloc[len(picks):len(picks) + 5]["name"]) + ")" if len(df) > len(picks) else ""
     # (11/29) 운용 지침 v1: 종가베팅은 모의 계좌에서만 — 손으로 사라는 안내 대신 안내 문구
     tip = "\n\n📵 운용 지침 v1(11/29): 실전 계좌로는 사지 않아요. 모의 계좌에서 봇이 자동으로 사고 기록해요."
-    send(head + "\n\n" + body + more + tip)
     os.makedirs(f"{HERE}/records", exist_ok=True)
     picks.to_csv(f"{HERE}/records/picks_{md.today()}.csv", index=False)
-    _extras()
+    send(head + "\n\n" + body + more + tip + "\n\n━━━━━━━━━━\n\n" + _extras())
 
 
 def _info_lines(code):
@@ -180,13 +179,13 @@ def _info_lines(code):
 
 
 def _extras():
-    """종가베팅 알림 뒤에 다른 매매법 알림을 따로 보냄 (하나가 실패해도 나머지는 보냄)"""
+    """종가 매수 알림에 붙일 다른 매매법 글 (12/15 정훈: 15:08 두 통을 한 통으로 합침). 실패해도 본 알림은 감"""
     # (11/29) 저가매수는 새 칸 없음(멈춘 전략) → 15:10 미리보기 알림 뺌. 저녁 정리의 보유 관리는 그대로
     try:
         import canslim
-        send(canslim.today_signals())
+        return canslim.today_signals() or ""
     except Exception as e:
-        send(f"(중기 스윙 확인 실패: {e})")
+        return f"(중기 스윙 확인 실패: {e})"
 
 
 if __name__ == "__main__":
