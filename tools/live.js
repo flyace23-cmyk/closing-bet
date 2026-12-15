@@ -52,7 +52,7 @@
 
   async function acct(el) {
     const btn = `<p class="syncrow"><a class="syncbtn" href="https://t.me/${BOT}?start=sync" target="_blank" rel="noopener">📲 현재 동기화</a>
-      <small id="syncmsg">누르면 텔레그램 종가베팅 봇이 열려요. '동기화'가 보내지면 데스크톱 봇이 1~2분 안에 계좌·지표를 올려요.</small></p>`;
+      <small id="syncmsg">누르면 텔레그램 종가 매수 봇이 열려요. '동기화'가 보내지면 데스크톱 봇이 1~2분 안에 계좌·지표를 올려요.</small></p>`;
     let last = "";
     const draw = async () => {
       try { const j = await get("live/now.json"); if (el) el.innerHTML = btn + acctHtml(j);
@@ -180,16 +180,16 @@
     h += `<div class="card"><div class="hd"><b>CAN SLIM <small>종목당 5% · 최대 5</small></b><small>${cl.length}종목</small></div>` +
       (cl.length ? tbl(cl, 1) : `<p><small>손절 감시 중인 종목 없음</small></p>`) + `</div>`;
     if (etc.length) h += `<div class="card"><div class="hd"><b>그 밖의 모의 보유</b><small>${etc.length}종목</small></div>${tbl(etc, 0)}</div>`;
-    h += `<div class="card"><div class="hd"><b>종가베팅 <small>비중 10%</small></b></div><p>신규 매수 <b class="${mk.state === "켜짐" ? "up" : "dn"}">${mk.state === "켜짐" ? "가능" : mk.state ? "쉼" : "–"}</b>
+    h += `<div class="card"><div class="hd"><b>종가 매수 <small>비중 10%</small></b></div><p>신규 매수 <b class="${mk.state === "켜짐" ? "up" : "dn"}">${mk.state === "켜짐" ? "가능" : mk.state ? "쉼" : "–"}</b>
       <small>코스피 20일선 ${pct(mk.kospi_ma20_gap, 1)} · 코스닥 ${pct(mk.kosdaq_ma20_gap, 1)}</small></p></div>`;
     return h + `<p class="sub" style="margin-top:20px">아래 '오늘 할 일'이 오늘 온 알림이에요.</p>`;
   }
 
   function scoreHtml(s) {
-    const zj = find(s, "종가베팅_모의.csv"), mid = find(s, "중기_모의.csv"), m1 = find(s, "M1_모의.csv");
+    const zj = find(s, "종가 매수_모의.csv"), mid = find(s, "중기_모의.csv"), m1 = find(s, "M1_모의.csv");
     const cs = grp(mid, "CAN");
     const k = (x, label) => `<div><b>${x && x.n ? fade(x, pct(x.avg)) : "–"}</b><span>${label}<br>${x && x.n ? `끝난 ${x.n}건 · 승률 ${x.win}%` : "아직 끝난 매매 없음"}</span></div>`;
-    let h = `<h2>1. 칸별 성적 <small>모의 · 1건 평균</small></h2><div class="kpis kn" style="grid-template-columns:repeat(3,minmax(0,1fr))">${k(m1.total, "M1 바닥 칸")}${k(cs, "CAN SLIM")}${k(zj.total, "종가베팅")}</div>`;
+    let h = `<h2>1. 칸별 성적 <small>모의 · 1건 평균</small></h2><div class="kpis kn" style="grid-template-columns:repeat(3,minmax(0,1fr))">${k(m1.total, "M1 바닥 칸")}${k(cs, "CAN SLIM")}${k(zj.total, "종가 매수")}</div>`;
     const rm = s.report_mock || {}, names = Object.keys(rm).filter(x => x !== "summary");
     h += `<h2>2. 리포트 모의 ①②③ <small>가상 1억 · 주문 없음</small></h2>`;
     h += names.length ? `<table class="wide"><thead><tr><th>칸</th><th class="r">청산</th><th class="r">평균</th></tr></thead><tbody>` +

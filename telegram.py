@@ -94,7 +94,17 @@ def share_chat():
     return None
 
 
+DISPLAY_NAMES = {"종가베팅": "종가 매수", "종가 베팅": "종가 매수"}  # 12/15 정훈: 보이는 이름만 바꿈(기록·코드 안의 이름은 그대로)
+
+
+def _display(t):
+    for a, b in DISPLAY_NAMES.items():
+        t = t.replace(a, b)
+    return t
+
+
 def _post(chat, part, html):
+    part = _display(part)
     data = dict(chat_id=chat, text=part, disable_web_page_preview="true")
     if html:
         data["parse_mode"] = "HTML"

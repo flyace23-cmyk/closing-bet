@@ -1303,7 +1303,7 @@ def main():
         shutil.rmtree(os.path.join(OUT, sub), ignore_errors=True)
         os.makedirs(os.path.join(OUT, sub), exist_ok=True)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
-    W = lambda p, txt: open(os.path.join(OUT, p), "w", encoding="utf-8").write(txt)
+    W = lambda p, txt: open(os.path.join(OUT, p), "w", encoding="utf-8").write(txt.replace("종가베팅", "종가 매수").replace("종가 베팅", "종가 매수"))
     # 알림·매매 기록이 있는 날만 일별 알림 페이지, 시장 페이지는 모든 날
     sold = {str(x).replace("-", "") for x in t["판 날"].dropna()} if len(t) else set()
     own = {d for d in days if messages(d) or d in sold or (len(fm) and (fm.date == d).any()) or (len(vi) and (vi.date == d).any())}
