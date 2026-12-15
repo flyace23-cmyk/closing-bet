@@ -1,0 +1,31 @@
+name: relay
+# 시트 전송함 → 텔레그램 (12/15). 매시 켜지고, 켜진 동안 1분마다 시트를 확인.
+# 앞 실행이 아직 돌고 있으면 다음 실행은 기다렸다가 이어받음(끊김 없게).
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: relay
+  cancel-in-progress: false
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: relay
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_SHARE_CHAT_ID: ${{ secrets.TELEGRAM_SHARE_CHAT_ID }}
+          RELAY_SHEET_ID: 1NecvThlLIj9eUtxQmJVAMsP5GxC4jRUmE47AZ1y3kzI
+          RUN_MINUTES: "340"
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          python relay_send.py
