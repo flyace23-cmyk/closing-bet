@@ -1,0 +1,30 @@
+name: mine
+# 정훈 개인 알림: Claude 예약 작업이 records/mine/*.md 를 올리면 텔레그램 개인 방으로 보냄
+on:
+  push:
+    branches: [main]
+    paths: ["records/mine/*.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: mine
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: send
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python mine_send.py
+      - name: save
+        if: always()
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add records/mine/sent.txt || true
+          git diff --cached --quiet || (git commit -m "mine sent $(date +%F_%H%M)" && git pull --rebase && git push)
