@@ -18,12 +18,15 @@
      - 20일선 아래로 종가가 내려오면 다음날 시가 매도
      - +10%에서 절반 매도, 남은 절반은 '고점(종가) -5%' 또는 10일선 이탈에서 다음날 시가 매도
 
-비용: 왕복 0.25% (기존 모의 기록과 같은 값). 0.35%로도 돌려 볼 수 있다.
+비용: 왕복 0.35%가 기본값, 민감도로 0.45%를 같이 본다 (COST / COST_SENS).
+검증 기간: 고르는 기간 2016-01-01~2022-12-31 / 확인 기간 2023-01-01~2026-09-11 (END_DEFAULT).
+  2026-09-14부터 네이버 일봉에 애프터장이 섞이므로 2026-09-11에서 끊는다.
 
 한계 (백테스트에서 꼭 같이 볼 것)
   - 종목 목록이 지금 상장된 종목이라 상장폐지 종목이 빠진다 (생존 편향). backfill_years.py 와 같은 한계.
+    * 실적(dart_op.csv)도 '지금 상장된 종목'만 받아 둔 것이라 같은 편향이 있다.
   - 시가총액은 '지금 상장주식수 × 수정종가'로 추정한다. 유상증자·합병이 있던 종목은 그 시기 시총이 실제와 다르다.
-  - DART 실적은 records/research/dart_op.csv (2015~2026, 502종목)만 쓴다. 나머지 종목은 실적을 몰라 매수 대상에서 빠진다.
+  - DART 실적은 records/research/dart_op.csv 만 쓴다. 받아 둔 실적이 없는 종목은 매수 대상에서 빠진다.
 """
 import os
 import numpy as np
@@ -47,7 +50,16 @@ STOP = 0.05           # 손절 -5%
 TARGET = 0.10         # +10% 절반 익절
 TRAIL = 0.05          # 남은 절반: 고점 -5%
 TRAIL_MA = 10         # 남은 절반: 10일선 이탈
-COST = 0.25           # 왕복 비용 (%)
+COST = 0.35           # 왕복 비용 (%) — 기본값
+COST_SENS = 0.45      # 왕복 비용 (%) — 민감도
+
+# ---------- 기간 ----------
+END_DEFAULT = "20260911"        # 애프터장이 섞이기 시작한 2026-09-14 직전
+SEL_START, SEL_END = "20160101", "20221231"   # 고르는(선별) 기간
+VAL_START, VAL_END = "20230101", END_DEFAULT  # 확인 기간
+
+# 종목 시장 이름 → 지수 이름. 여기 없는 시장이 오면 조용히 0건이 되지 않고 멈춘다.
+INDEX_KEY = {"KOSPI": "KOSPI", "KOSDAQ": "KOSDAQ"}
 
 
 # ---------- 표 만들기 ----------
@@ -83,6 +95,15 @@ def caps(C, shares):
     return C[s.index].mul(s, axis=1) / 1e8
 
 
+def valuation_closes(C):
+    """자산 평가용 종가: 거래정지(결측)일은 '마지막 종가'로 메긴다.
+
+    매매 판단에는 쓰지 않는다(그날 봉이 없으면 못 사고 못 판다). equity curve 만 이 값을 쓴다.
+    ffill(limit_area="inside") 라서 상장 전이나 마지막 값 뒤로는 메우지 않는다.
+    """
+    return C.ffill(limit_area="inside")
+
+
 def market_brake(idx):
     """지수별 '20일선 위' 여부 (날짜 → True/False)"""
     out = {}
@@ -92,8 +113,31 @@ def market_brake(idx):
     return out
 
 
+def check_market_index(mkt, idx, columns):
+    """종목 시장 이름과 지수 이름이 맞는지 확인. 안 맞으면 조용히 0건이 되지 않게 멈춘다.
+
+    돌려주는 값: {종목코드: 지수 이름}
+    """
+    missing = [c for c in columns if c not in mkt]
+    if missing:
+        raise KeyError(f"시장 이름(mkt)이 없는 종목 {len(missing)}개 (예: {missing[:5]}). "
+                       f"fetch_data.py 의 list 와 px 종목이 어긋났다.")
+    used = {mkt[c] for c in columns}
+    bad = sorted(used - set(idx))
+    if bad:
+        raise ValueError(f"종목 시장 {bad} 에 해당하는 지수(idx 키 {sorted(idx)}) 가 없다. "
+                         f"INDEX_KEY={INDEX_KEY} 로 이름을 맞추거나 지수를 같이 받아야 한다.")
+    unknown = sorted(used - set(INDEX_KEY))
+    if unknown:
+        raise ValueError(f"INDEX_KEY 에 없는 시장 이름 {unknown}. 지수 매핑을 먼저 정해야 한다.")
+    return {c: INDEX_KEY[mkt[c]] for c in columns}
+
+
 def _earn_ok(r):
-    """(공시일, 연도, 분기, 영업이익, YoY, 전년값) → 실적 필터 통과 여부"""
+    """(공시일, 연도, 분기, 영업이익, YoY, 전년값, [적자증가율], [fs]) → 실적 필터 통과 여부
+
+    적자→흑자(전년 적자, 이번 흑자)는 통과. 적자 축소는 통과시키지 않는다(규칙에 없음).
+    """
     op, yoy, prev = r[3], r[4], r[5]
     if op is not None and op > 0 and prev is not None and prev <= 0:
         return True                      # 적자 → 흑자 (턴어라운드)
@@ -151,11 +195,12 @@ def signals(IX, cap, earn, brake, mkt, C, cfg=None):
     if cfg.get("earn", True):
         ok = ok & earn.reindex(index=ok.index, columns=ok.columns).eq(True)
 
-    # 5) 시장 브레이크 (종목이 속한 시장 지수)
+    # 5) 시장 브레이크 (종목이 속한 시장 지수). 이름이 안 맞으면 여기서 멈춘다.
     if cfg.get("brake", True):
+        idx_of = check_market_index(mkt, brake, ok.columns)
         up = {k: ser.reindex(ok.index).eq(True).to_numpy(dtype=bool) for k, ser in brake.items()}
         no = np.zeros(len(ok), dtype=bool)
-        keep = np.column_stack([up.get(mkt.get(c), no) for c in ok.columns])
+        keep = np.column_stack([up.get(idx_of[c], no) for c in ok.columns])
         ok = ok & pd.DataFrame(keep, index=ok.index, columns=ok.columns)
 
     return ok.fillna(False).astype(bool)
