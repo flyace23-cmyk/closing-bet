@@ -1,0 +1,253 @@
+{
+"date": "20261217",
+"kospi": 2.26,
+"kosdaq": 1.49,
+"adv": 1476,
+"dec": 846,
+"flat": 100,
+"limit_up": 7,
+"limit_down": 0,
+"value_total": 185006,
+"hot": [
+{
+"name": "반도체 장비",
+"n": 6,
+"lead": "예스티",
+"lead_ret": 19.1,
+"second": "테스",
+"second_ret": 14.58
+},
+{
+"name": "보안주(정보)",
+"n": 6,
+"lead": "윈스테크넷",
+"lead_ret": 29.81,
+"second": "안랩",
+"second_ret": 29.59
+},
+{
+"name": "CXL(컴퓨트익스프레스링크)",
+"n": 3,
+"lead": "오픈엣지테크놀로지",
+"lead_ret": 13.25,
+"second": "엑시콘",
+"second_ret": 13.05
+}
+],
+"themes": [
+{
+"name": "손해보험",
+"n": 8,
+"avg": 6.5,
+"up5": 4,
+"lead": "현대해상",
+"lead_ret": 15.39,
+"second": "한화손해보험",
+"second_ret": 13.17
+},
+{
+"name": "보안주(정보)",
+"n": 50,
+"avg": 6.5,
+"up5": 28,
+"lead": "윈스테크넷",
+"lead_ret": 29.81,
+"second": "안랩",
+"second_ret": 29.59
+},
+{
+"name": "CXL(컴퓨트익스프레스링크)",
+"n": 13,
+"avg": 5.77,
+"up5": 6,
+"lead": "오픈엣지테크놀로지",
+"lead_ret": 13.25,
+"second": "엑시콘",
+"second_ret": 13.05
+},
+{
+"name": "LED장비",
+"n": 11,
+"avg": 5.43,
+"up5": 4,
+"lead": "예스티",
+"lead_ret": 19.1,
+"second": "프로텍",
+"second_ret": 13.75
+},
+{
+"name": "반도체 기판(FC-BGA/PCB/MLB 등)",
+"n": 14,
+"avg": 5.24,
+"up5": 5,
+"lead": "네오티스",
+"lead_ret": 17.33,
+"second": "다원넥스뷰",
+"second_ret": 7.17
+},
+{
+"name": "HBM(고대역폭메모리)",
+"n": 35,
+"avg": 5.15,
+"up5": 17,
+"lead": "예스티",
+"lead_ret": 19.1,
+"second": "오픈엣지테크놀로지",
+"second_ret": 13.25
+},
+{
+"name": "S7(삼성전자/SK하이닉스 등)",
+"n": 6,
+"avg": 5.07,
+"up5": 2,
+"lead": "삼성생명",
+"lead_ret": 7.74,
+"second": "SK하이닉스",
+"second_ret": 5.27
+},
+{
+"name": "서울고속버스터미널 재개발 수혜",
+"n": 5,
+"avg": 4.87,
+"up5": 2,
+"lead": "천일고속",
+"lead_ret": 10.12,
+"second": "신세계",
+"second_ret": 7.28
+},
+{
+"name": "키오스크(KIOSK)",
+"n": 10,
+"avg": 4.42,
+"up5": 2,
+"lead": "윈스테크넷",
+"lead_ret": 29.81,
+"second": "케이씨에스",
+"second_ret": 6.36
+},
+{
+"name": "IT 대표주",
+"n": 6,
+"avg": 4.27,
+"up5": 3,
+"lead": "LG전자",
+"lead_ret": 8.14,
+"second": "삼성에스디에스",
+"second_ret": 7.34
+},
+{
+"name": "소캠(SOCAMM)",
+"n": 11,
+"avg": 4.25,
+"up5": 4,
+"lead": "펨트론",
+"lead_ret": 8.58,
+"second": "심텍",
+"second_ret": 6.4
+},
+{
+"name": "블록체인",
+"n": 23,
+"avg": 4.12,
+"up5": 10,
+"lead": "라온시큐어",
+"lead_ret": 15.73,
+"second": "드림시큐리티",
+"second_ret": 10.4
+}
+],
+"themes_worst": [
+{
+"name": "항공/저가 항공사(LCC)",
+"n": 8,
+"avg": -2.62,
+"up5": 0,
+"lead": "트리니티항공",
+"lead_ret": 0.17,
+"second": "한진칼",
+"second_ret": 0.12
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": -1.72,
+"up5": 1,
+"lead": "쿠콘",
+"lead_ret": 5.29,
+"second": "갤럭시아머니트리",
+"second_ret": 0.0
+},
+{
+"name": "음원/음반",
+"n": 15,
+"avg": -1.22,
+"up5": 0,
+"lead": "알비더블유",
+"lead_ret": 3.11,
+"second": "에프엔씨엔터",
+"second_ret": 1.15
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": -0.92,
+"up5": 0,
+"lead": "옴니시스템",
+"lead_ret": 1.65,
+"second": "성우전자",
+"second_ret": -0.49
+},
+{
+"name": "치아 치료(임플란트 등)",
+"n": 15,
+"avg": -0.88,
+"up5": 0,
+"lead": "하스",
+"lead_ret": 3.99,
+"second": "덴티스",
+"second_ret": 1.85
+}
+],
+"leaders": [
+{
+"name": "안랩",
+"code": "053800",
+"ret": 29.59,
+"value": 3960,
+"theme": "보안주(정보)",
+"reason": "뉴스: [ET특징주]안랩, 해킹 사고에 따른 보안 수요 확대 기대감에 상승세"
+},
+{
+"name": "윈스테크넷",
+"code": "136540",
+"ret": 29.81,
+"value": 1669,
+"theme": "보안주(정보)",
+"reason": "테마: 키오스크(KIOSK)"
+},
+{
+"name": "한국정보통신",
+"code": "025770",
+"ret": 16.41,
+"value": 1301,
+"theme": "애플페이",
+"reason": "테마: 애플페이"
+},
+{
+"name": "원익IPS",
+"code": "240810",
+"ret": 10.67,
+"value": 902,
+"theme": "반도체 장비",
+"reason": "테마: 반도체 장비"
+},
+{
+"name": "하나에어로",
+"code": "271160",
+"ret": 10.61,
+"value": 886,
+"theme": "우주항공산업(누리호/인공위성 등)",
+"reason": "테마: 우주항공산업(누리호/인공위성 등)"
+}
+]
+}
