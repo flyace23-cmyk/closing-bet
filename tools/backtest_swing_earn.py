@@ -1,29 +1,47 @@
-"""중기 스윙 초안 — 백테스트 (실적 필터 + 눌림목)
+"""중기 스윙 초안 — 백테스트 (실적 필터 + 눌림목) · 검증 표준 v2
 
 사용
-  python tools/backtest_swing_earn.py                      # 기본 규칙, 비용 0.35%·0.45% 둘 다
-  python tools/backtest_swing_earn.py --no-earn            # 실적 필터 끄고 비교
-  python tools/backtest_swing_earn.py --breakout --no-sens # 돌파 진입, 민감도 생략
-  python tools/backtest_swing_earn.py --periods select     # 고르는 기간만
-  python tools/backtest_swing_earn.py --check-only         # 데이터만 점검 (백테스트 안 돌림)
+  python tools/backtest_swing_earn.py                        # 표준 v2 기본: 6구간 × 비용 3개
+  python tools/backtest_swing_earn.py --periods select       # 고르는 기간만
+  python tools/backtest_swing_earn.py --periods validate     # 확인 기간만
+  python tools/backtest_swing_earn.py --control 30           # 무작위 진입 대조군 30회
+  python tools/backtest_swing_earn.py --neighbors            # 손절·거래량·눌림 구간 앞뒤 값 (보고만)
+  python tools/backtest_swing_earn.py --fill close           # 당일 종가 매수 (민감도)
+  python tools/backtest_swing_earn.py --no-delist            # 상폐 종목 빼고 (생존 편향 있음)
+  python tools/backtest_swing_earn.py --check-only           # 데이터만 점검 (백테스트 안 돌림)
 
-기간 (기본: 둘 다 따로 출력)
-  고르는 기간 select   2016-01-01 ~ 2022-12-31   — 규칙·옵션을 고르는 데만 쓴다
-  확인 기간   validate 2023-01-01 ~ 2026-09-11   — 고른 뒤에 한 번만 본다 (END_DEFAULT)
+기간 (검증 표준 v2)
+  고르는 기간 select   2015-07-01 ~ 2022-12-31   — 규칙·옵션을 고르는 데만 쓴다
+  확인 기간   validate 2023-01-01 ~ 2026-09-11   — 고른 뒤에 한 번만 본다 (판정은 여기)
+  하위 4구간 sub       2015~19 · 2020~22 · 2023~24 · 2025~26 — 3개 이상에서 기준을 넘어야 함
   2026-09-14부터 네이버 일봉에 애프터장이 섞여서 9/11에서 끊는다.
 
-비용
-  왕복 0.35%가 기본, 0.45%를 민감도로 같이 낸다 (민감도는 --no-sens 로 끔).
+비용 (검증 표준 v2)
+  기본 0.35% / 판정 0.50% / 보고만 0.70%. 판정은 0.50% 하나로 하고, 0.35%에서 같은 결론이어야 한다.
   'avg_trim5' = 수익률 상위 5% 거래를 뺀 평균 (대박 몇 건이 평균을 만드는지 보려고).
 
-데이터는 미리 받아 둔 캐시를 쓴다 (만드는 스크립트: tools/swing_earn/fetch_data.py, earnings.py).
+체결 (검증 표준 v2)
+  기본은 '종가 신호 → 다음날 시가 매수'(FILL_ENTRY). 당일 종가 매수는 --fill close 로 민감도만.
+  손절은 장중 닿으면 손절가, 시가가 이미 손절가 아래면 시가.
+  종가 조건(20일선·10일선 이탈, 고점 -5%)으로 나가는 건 다음날 시가.
+  상장폐지 종목은 마지막 거래일 종가로 강제 청산하고 그 거래를 성적에 넣는다.
+
+대조군 (검증 표준 v2)
+  같은 종목군에서 '아무 날 산 것' — 신호 대신 같은 날 같은 수만큼 무작위로 골라 사고,
+  청산·칸 수·비용은 같게 두고 여러 번(기본 20회) 평균한다. --control N 으로 횟수 조절.
+
+이웃 값 (검증 표준 v2, --neighbors)
+  손절 -4/-5/-6%, 거래량 0.7/0.8/0.9배, 눌림 구간 넓게/기본/좁게 — '보고만' 한다.
+  결과가 한 점(기본값)에만 몰려 좋은지 확인하는 용도이고, 판정에는 라벨 판단에만 쓴다.
+
+판정 (tools/swing_earn/standard.py)
+  통과 / 조건부 통과 / 관찰 / 참고 / 버림 — 확인 기간 · 비용 0.50% 성적 하나로 정한다.
+
+데이터는 미리 받아 둔 캐시를 쓴다 (만드는 스크립트: tools/swing_earn/fetch_data.py, earnings.py, delist.py).
   기본값 records/research/swing_earn/cache/{px.pkl, earnings.pkl}
   예전 작업 공간 캐시(<작업공간>/work/swing_earn/cache)가 있으면 그것도 찾는다. 다른 위치면 --cache/--earn.
 
 계산 방식
-  - 신호는 그날 종가 기준, 매수도 그날 종가 (기존 모의 기록과 같음)
-  - 손절은 장중 닿으면 손절가, 시가가 이미 손절가 아래면 시가
-  - 종가 조건(20일선·10일선 이탈, 고점 -5%)으로 나가는 건 다음날 시가
   - 종목당 자금 10%, 최대 10종목, 신호가 많으면 20일 평균 거래대금 큰 순서
   - 거래정지(결측)일은 사고팔지 않는다. 자산 평가는 '마지막 종가'로 한다 (0원 처리 안 함)
   - 기간 마지막 날까지 들고 있는 종목은 그날 종가로 정리한 성적(liquidated)을 따로 낸다
@@ -37,7 +55,9 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.dirname(os.path.dirname(ROOT))   # 이 저장소를 클론해 둔 작업 공간
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools", "swing_earn"))
 import swing_earn as se  # noqa: E402
+import standard as std  # noqa: E402
 
 CACHE = os.path.join(ROOT, "records", "research", "swing_earn", "cache")
 LEGACY = os.path.join(WORK, "work", "swing_earn", "cache")
@@ -47,6 +67,9 @@ PERIODS = {
     "select": ("고르는 기간", se.SEL_START, se.SEL_END),
     "validate": ("확인 기간", se.VAL_START, se.VAL_END),
 }
+for _k, (_s, _e) in se.SUBPERIODS.items():
+    PERIODS[f"sub:{_k}"] = (f"하위 {_k}", _s, _e)
+STANDARD_KEYS = ["select", "validate"] + [f"sub:{k}" for k in se.SUBPERIODS]
 
 
 # ---------- 청산 규칙 (모의 관리와 백테스트가 같이 쓴다) ----------
@@ -87,8 +110,13 @@ def exit_actions(st, o, h, l, c, ma10, ma20, cfg):
 
 
 # ---------- 포트폴리오 ----------
-def sim(C, O, H, L, Cv, IX, sig, cfg, start, end):
-    """Cv = 자산 평가용 종가(거래정지일은 마지막 종가). 매매 판단은 C/O/H/L 원값."""
+def sim(C, O, H, L, Cv, IX, sig, cfg, start, end, delist=None, last_bar=None):
+    """Cv = 자산 평가용 종가(거래정지일은 마지막 종가). 매매 판단은 C/O/H/L 원값.
+
+    cfg['fill'] == 'next_open' 이면 sig 는 **어제** 신호가 오늘 행에 오도록 밀어 둔 표를 준다
+    (호출하는 쪽에서 sig.shift(1) 로 만든다). 'close' 이면 그날 종가에 그날 신호로 산다.
+    delist: {코드: 'YYYYMMDD'} 상장폐지일. 마지막 거래일 종가로 강제 청산한다.
+    """
     dates = C.index[(C.index >= start) & (C.index <= end)]
     codes = list(C.columns)
     Ci, Oi, Hi, Li = C.values, O.values, H.values, L.values
@@ -97,6 +125,10 @@ def sim(C, O, H, L, Cv, IX, sig, cfg, start, end):
     val = IX["value20"].values
     col = {c: i for i, c in enumerate(codes)}
     half_cost = cfg["cost"] / 200.0            # 왕복 비용% → 한쪽(매수·매도) 비율
+    fill = cfg.get("fill", se.FILL_ENTRY)
+    S = sig.reindex(columns=codes).fillna(False).values
+    dlast = delist or {}
+    lbar = last_bar or {}
     cash, pos, trades, curve = 1.0, {}, [], []
     for day in dates:
         ti = C.index.get_loc(day)
@@ -104,6 +136,18 @@ def sim(C, O, H, L, Cv, IX, sig, cfg, start, end):
         for code in list(pos):
             p, j = pos[code], col[code]
             o, h, l, c = Oi[ti, j], Hi[ti, j], Li[ti, j], Ci[ti, j]
+            gone = (code in dlast and day >= dlast[code]) or (code in lbar and day == lbar[code])
+            if gone:                          # 상장폐지 — 마지막 거래일 종가로 정리
+                px = c if np.isfinite(c) else Cvi[ti, j]
+                if not np.isfinite(px):
+                    continue                  # 마지막 봉이 없으면 다음 날 다시 (기말 청산에서 처리)
+                money = p["rest"] * p["qty0"] * px * (1 - half_cost)
+                cash += money
+                p["proceeds"] += money
+                p.setdefault("parts", []).append((day, "상장폐지", px))
+                p["rest"] = 0.0
+                _close_trade(trades, pos, code, p, day, C, half_cost)
+                continue
             if not np.isfinite(c) or not np.isfinite(o):
                 continue                      # 거래정지 등 → 그대로 보유 (평가는 Cv 로)
             for share, px, why in exit_actions(p, o, h, l, c, ma10[ti, j], ma20[ti, j], cfg):
@@ -113,37 +157,59 @@ def sim(C, O, H, L, Cv, IX, sig, cfg, start, end):
                 if share >= 0.5:
                     p.setdefault("parts", []).append((day, why, px))
             if p["rest"] <= 1e-9:
-                basis = p["basis"]
-                trades.append(dict(code=code, name=p["name"], entry=p["date"], exit=day, buy=p["entry"],
-                                   days=len(C.index[(C.index > p["date"]) & (C.index <= day)]),
-                                   ret=round((p["proceeds"] / basis - 1) * 100, 2),
-                                   why=p["parts"][-1][1], peak=round((p["peak"] / p["entry"] - 1) * 100, 1),
-                                   half=any(x[1] == "익절" for x in p["parts"]), forced=False))
-                del pos[code]
-        # 2) 매수 (그날 종가)
+                _close_trade(trades, pos, code, p, day, C, half_cost)
+        # 2) 매수
         equity = cash + sum(p["rest"] * p["qty0"] * Cvi[ti, col[c]] for c, p in pos.items()
                             if np.isfinite(Cvi[ti, col[c]]))
         slots = cfg["max_pos"] - len(pos)
         if slots > 0:
-            row = sig.values[ti]
+            row = S[ti]
             cand = np.where(row)[0]
-            cand = [j for j in cand if codes[j] not in pos and np.isfinite(Ci[ti, j]) and Ci[ti, j] > 0]
+            px_of = Oi[ti] if fill == se.FILL_ENTRY else Ci[ti]
+            cand = [j for j in cand if codes[j] not in pos and np.isfinite(px_of[j]) and px_of[j] > 0
+                    and not (codes[j] in dlast and day >= dlast[codes[j]])]
             if len(cand) > slots:
                 cand.sort(key=lambda j: -(val[ti, j] if np.isfinite(val[ti, j]) else 0))
             for j in cand[:slots]:
-                px = Ci[ti, j]
+                px = px_of[j]
                 size = min(cfg["pos"] * equity, cash)      # 현금 한도 안에서만 (레버리지 없음)
                 if size < 1e-4:
                     continue
                 qty = size / px / (1 + half_cost)              # 매수 비용까지 포함해 현금을 뺀다
                 cost_in = qty * px * (1 + half_cost)
                 cash -= cost_in
-                pos[codes[j]] = dict(new_state(px, day, cfg), qty0=qty, basis=cost_in, proceeds=0.0,
-                                     parts=[], name=codes[j])
+                code = codes[j]
+                pos[code] = dict(new_state(px, day, cfg), qty0=qty, basis=cost_in, proceeds=0.0,
+                                 parts=[], name=code)
+                # 매수한 날 장중에 손절선을 건드렸는지도 본다 (시가 매수 → 그날 -5% 가능)
+                o, h, l, c = Oi[ti, j], Hi[ti, j], Li[ti, j], Ci[ti, j]
+                if np.isfinite(h) and np.isfinite(l):
+                    p = pos[code]
+                    for share, xpx, why in exit_actions(p, o, h, l, c, ma10[ti, j], ma20[ti, j], cfg):
+                        money = share * p["qty0"] * xpx * (1 - half_cost)
+                        cash += money
+                        p["proceeds"] += money
+                        if share >= 0.5:
+                            p.setdefault("parts", []).append((day, why, xpx))
+                    if p["rest"] <= 1e-9:
+                        _close_trade(trades, pos, code, p, day, C, half_cost)
         tot = sum(p["rest"] * p["qty0"] * Cvi[ti, col[c]] for c, p in pos.items() if np.isfinite(Cvi[ti, col[c]]))
         curve.append((day, cash + tot, tot / (cash + tot) if (cash + tot) > 0 else 0.0))
     eq = pd.DataFrame(curve, columns=["date", "equity", "inv"]).set_index("date")
     return pd.DataFrame(trades), eq, pos
+
+
+def _close_trade(trades, pos, code, p, day, C, half_cost):
+    """포지션을 거래 한 건으로 기록하고 목록에서 지운다 (전량 청산된 경우)."""
+    if p["rest"] > 1e-9:
+        return
+    trades.append(dict(code=code, name=p["name"], entry=p["date"], exit=day, buy=p["entry"],
+                       days=len(C.index[(C.index > p["date"]) & (C.index <= day)]),
+                       ret=round((p["proceeds"] / p["basis"] - 1) * 100, 2),
+                       why=p["parts"][-1][1] if p["parts"] else "기타",
+                       peak=round((p["peak"] / p["entry"] - 1) * 100, 1),
+                       half=any(x[1] == "익절" for x in p["parts"]), forced=False))
+    pos.pop(code, None)
 
 
 def liquidate(pos, C, Cv, last_day, cfg):
@@ -218,8 +284,48 @@ def stats(tr, eq, bench, cfg, label=""):
         out["kospi"] = bench.get("KOSPI", {})
         out["kosdaq"] = bench.get("KOSDAQ", {})
     out["cost"] = cfg["cost"]
+    out["fill"] = cfg.get("fill", se.FILL_ENTRY)
     out["trades_per_year"] = round(len(tr) / max(yrs, 1e-9), 0)
     return out
+
+
+# ---------- 대조군 (무작위 진입) ----------
+def random_signal(sig, C, seed):
+    """같은 날 같은 수만큼, 종목만 무작위로 바꾼 신호 (대조군).
+
+    '아무 날 산 것'과 비교하기 위한 것이다. 청산·칸 수·비용은 실제 실행과 같다.
+    """
+    rng = np.random.default_rng(seed)
+    codes = list(sig.columns)
+    S = np.zeros((len(sig), len(codes)), dtype=bool)
+    valid = np.isfinite(C.reindex(columns=codes).values) & (C.reindex(columns=codes).values > 0)
+    counts = sig.values.sum(axis=1)
+    for t in range(len(counts)):
+        n = int(counts[t])
+        if n <= 0:
+            continue
+        pool = np.where(valid[t])[0]
+        if len(pool) == 0:
+            continue
+        pick = rng.choice(pool, size=min(n, len(pool)), replace=False)
+        S[t, pick] = True
+    return pd.DataFrame(S, index=sig.index, columns=codes)
+
+
+def control_run(C, O, H, L, Cv, IX, sig, cfg, s, e, delist, last_bar, n=20, shift=True):
+    """무작위 진입 n회 → 평균 성적"""
+    base = sig.shift(1).fillna(False) if shift else sig
+    rows = []
+    for k in range(n):
+        rs = random_signal(sig, C, 1000 + k)
+        rs = rs.shift(1).fillna(False) if shift else rs
+        tr, eq, pos = sim(C, O, H, L, Cv, IX, rs, cfg, s, e, delist=delist, last_bar=last_bar)
+        forced = liquidate(pos, C, Cv, str(eq.index[-1]), cfg) if len(pos) else pd.DataFrame()
+        both = pd.concat([tr, forced], ignore_index=True) if len(forced) else tr
+        rows.append(stats(both, eq, {}, cfg, f"무작위 {k}"))
+    avg = lambda k: round(float(np.mean([r.get(k) for r in rows if r.get(k) is not None])), 2)
+    return dict(runs=n, trades=avg("trades"), avg=avg("avg"), avg_trim5=avg("avg_trim5"),
+                total_return=avg("total_return"), mdd=avg("mdd"))
 
 
 # ---------- 데이터 ----------
@@ -277,11 +383,33 @@ def log_experiment(cfg_key, argv, path=EXP_PATH):
     return n, n
 
 
+def load_data(cache, earn, end):
+    d = pickle.load(open(cache, "rb"))
+    px = d["px"]
+    mkt = {r["code"]: r["mkt"] for r in d["list"]}
+    shares = {r["code"]: r["shares"] for r in d["list"]}
+    earn_series = pickle.load(open(earn, "rb")) if os.path.exists(earn) else {}
+    C, O, H, L, V = se.tables(px)
+    C = C.loc[:end]; O = O.loc[:end]; H = H.loc[:end]; L = L.loc[:end]; V = V.loc[:end]
+    return d, mkt, shares, earn_series, C, O, H, L, V
+
+
+def last_bar_map(C):
+    """{코드: 마지막 종가가 있는 날짜} — 상장폐지 종목 강제 청산에 쓴다."""
+    out = {}
+    for c in C.columns:
+        s = C[c].dropna()
+        if len(s):
+            out[c] = str(s.index[-1])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=default_path("px.pkl"))
     ap.add_argument("--earn", default=default_path("earnings.pkl"))
-    ap.add_argument("--periods", default="select,validate", help="select, validate, all, 또는 start-end (예: 20230101-20260911)")
+    ap.add_argument("--periods", default="standard",
+                    help="standard(기본: 고르는·확인 + 하위 4구간) / select / validate / sub / all / start-end")
     ap.add_argument("--end", default=se.END_DEFAULT, help=f"가격을 여기까지만 쓴다 (기본 {se.END_DEFAULT})")
     ap.add_argument("--start", default=None, help="--periods 대신 직접 기간을 줄 때")
     ap.add_argument("--no-earn", action="store_true")
@@ -294,25 +422,25 @@ def main():
     ap.add_argument("--surge", type=float, default=se.SURGE_MIN)
     ap.add_argument("--pull-hi", type=float, default=se.PULL_HI)
     ap.add_argument("--pull-lo", type=float, default=se.PULL_LO)
-    ap.add_argument("--cost", type=float, default=se.COST, help=f"왕복 비용 %% (기본 {se.COST})")
-    ap.add_argument("--cost-sens", type=float, default=se.COST_SENS, help=f"민감도 비용 %% (기본 {se.COST_SENS})")
-    ap.add_argument("--no-sens", action="store_true", help="민감도(0.45%%) 생략")
+    ap.add_argument("--stop", type=float, default=se.STOP, help=f"손절 폭 (기본 {se.STOP})")
+    ap.add_argument("--cost", type=float, default=se.COST, help=f"기본 비용 %% (기본 {se.COST})")
+    ap.add_argument("--cost-judge", type=float, default=se.COST_JUDGE, help=f"판정 비용 %% (기본 {se.COST_JUDGE})")
+    ap.add_argument("--cost-report", type=float, default=se.COST_REPORT, help=f"보고만 비용 %% (기본 {se.COST_REPORT})")
+    ap.add_argument("--no-report-cost", action="store_true", help="0.70%% 보고용 비용 생략")
+    ap.add_argument("--fill", default=se.FILL_ENTRY, choices=[se.FILL_ENTRY, se.FILL_SENS],
+                    help=f"매수 시점 (기본 {se.FILL_ENTRY} = 종가 신호 → 다음날 시가)")
     ap.add_argument("--max-pos", type=int, default=se.MAX_POS)
     ap.add_argument("--close-fill", action="store_true", help="종가 조건 매도를 그날 종가로 (비교용)")
     ap.add_argument("--no-ma20-exit", action="store_true", help="20일선 이탈 청산을 끄고 손절·추적만 (진단용)")
+    ap.add_argument("--control", type=int, default=0, help="무작위 진입 대조군 횟수 (0이면 안 함)")
+    ap.add_argument("--neighbors", action="store_true", help="손절·거래량·눌림 구간 앞뒤 값 (보고만)")
+    ap.add_argument("--no-delist", action="store_true", help="상장폐지 종목을 빼고 (생존 편향 있음)")
     ap.add_argument("--check-only", action="store_true", help="데이터·이름 정합성만 확인하고 백테스트는 안 돌린다")
     ap.add_argument("--no-log", action="store_true", help="실험 기록을 남기지 않는다")
     ap.add_argument("--json", default=None)
     a = ap.parse_args()
 
-    d = pickle.load(open(a.cache, "rb"))
-    px = d["px"]
-    mkt = {r["code"]: r["mkt"] for r in d["list"]}
-    shares = {r["code"]: r["shares"] for r in d["list"]}
-    earn_series = pickle.load(open(a.earn, "rb")) if os.path.exists(a.earn) else {}
-
-    C, O, H, L, V = se.tables(px)
-    C = C.loc[:a.end]; O = O.loc[:a.end]; H = H.loc[:a.end]; L = L.loc[:a.end]; V = V.loc[:a.end]
+    d, mkt, shares, earn_series, C, O, H, L, V = load_data(a.cache, a.earn, a.end)
     Cv = se.valuation_closes(C)                     # 거래정지일 = 마지막 종가 (자산 평가용)
     IX = se.indicators(C, H, V)
     cap = se.caps(C, {c: shares[c] for c in C.columns if c in shares})
@@ -320,48 +448,75 @@ def main():
     idx_of = se.check_market_index(mkt, brake, C.columns)      # 안 맞으면 여기서 멈춘다
     earn = se.earnings_pass(earn_series, C.index) if earn_series else pd.DataFrame(False, index=C.index, columns=C.columns)
 
+    # 상장폐지 (유니버스에 들어 있으면 강제 청산 / 없으면 '생존 편향 있음')
+    delist = {} if a.no_delist else dict(d.get("delisted") or {})
+    delist = {k: v for k, v in delist.items() if k in C.columns}
+    survivor = dict(delisted_in_universe=len(delist),
+                    note=("상장폐지 종목 포함 — 생존 편향 보정됨" if delist
+                          else "생존 편향 있음 — 종목 풀이 현재 상장 종목만이라 성과가 좋게 나오는 방향. "
+                               "fetch_data.py --delist 로 상폐 종목을 넣거나 기준을 +0.10%p 엄하게 본다"))
+    first_line = ("상장폐지 종목 포함 — 생존 편향 보정됨" if delist else "생존 편향 있음")
+    print(first_line, flush=True)
+
     data_info = dict(cache=a.cache, stocks=len(C.columns), days=len(C.index),
                      first_day=str(C.index[0]), last_day=str(C.index[-1]),
                      markets={k: sum(1 for c in C.columns if idx_of[c] == k) for k in brake},
-                     earn_codes=len(earn_series))
-
+                     earn_codes=len(earn_series), delisted=len(delist))
     if a.check_only:
-        print(json.dumps(dict(ok=True, check="data", data=data_info), ensure_ascii=False, indent=1))
+        print(json.dumps(dict(ok=True, check="data", first_line=first_line, data=data_info),
+                         ensure_ascii=False, indent=1))
         return None
 
-    cfg = dict(stop=se.STOP, target=se.TARGET, trail=se.TRAIL, cost=a.cost, pos=se.POS_SIZE, max_pos=a.max_pos,
-               earn=not a.no_earn, brake=not a.no_brake, breakout=a.breakout, ma60=a.ma60,
+    cfg = dict(stop=a.stop, target=se.TARGET, trail=se.TRAIL, cost=a.cost, pos=se.POS_SIZE,
+               max_pos=a.max_pos, earn=not a.no_earn, brake=not a.no_brake, breakout=a.breakout, ma60=a.ma60,
                cap_min=a.cap, value_min=a.value, dry=a.dry, surge=a.surge,
                pull_hi=a.pull_hi, pull_lo=a.pull_lo, close_fill=a.close_fill,
-               no_ma20_exit=a.no_ma20_exit)
+               no_ma20_exit=a.no_ma20_exit, fill=a.fill)
     sig = se.signals(IX, cap, earn, brake, mkt, C, cfg)       # 기간 공통 신호 (옵션별 1회)
+    # 매수는 '어제 신호 → 오늘 시가' 가 기본
+    ent = sig.shift(1).fillna(False) if a.fill == se.FILL_ENTRY else sig
+    lbar = last_bar_map(C)
 
-    if a.periods == "all":
-        periods = [("전체", a.start or se.SEL_START, a.end)]
-    elif a.start:
-        periods = [(f"{a.start}~{a.end}", a.start, a.end)]
+    if a.periods in ("standard", "all"):
+        keys = STANDARD_KEYS
+    elif a.periods == "sub":
+        keys = [f"sub:{k}" for k in se.SUBPERIODS]
+    elif a.periods == "select":
+        keys = ["select"]
+    elif a.periods == "validate":
+        keys = ["validate"]
     elif "-" in a.periods and a.periods not in PERIODS:
         s, e = a.periods.split("-")
+        keys = None
+    else:
+        keys = [x.strip() for x in a.periods.split(",")]
+    if keys is None:
         periods = [(f"{s}~{e}", s, e)]
     else:
-        keys = ["select", "validate"] if a.periods == "all" else [x.strip() for x in a.periods.split(",")]
         periods = [(PERIODS[k][0], PERIODS[k][1], PERIODS[k][2]) for k in keys if k in PERIODS]
 
-    costs = [a.cost] + ([a.cost_sens] if not a.no_sens and a.cost_sens != a.cost else [])
-    out = {"periods": {}, "data": data_info}
+    costs = [a.cost, a.cost_judge] + ([] if a.no_report_cost else [a.cost_report])
+    costs = list(dict.fromkeys(costs))
+    out = {"standard": "검증 표준 v2", "fill": a.fill,
+           "costs": dict(base=a.cost, judge=a.cost_judge, report=None if a.no_report_cost else a.cost_report),
+           "survivor": survivor, "first_line": first_line,
+           "periods": {}, "data": data_info}
+
     for label, s, e in periods:
         ok, why = coverage_ok(C, s, e)
         if not ok:
             out["periods"][label] = {"label": label, "start": s, "end": e, "skipped": why}
             print(f"[기간 건너뜀] {label}: {why}", file=sys.stderr)
             continue
-        bench = {k: bench_stats(v.set_index("date").c[(v.set_index("date").c.index >= s) &
-                                                     (v.set_index("date").c.index <= min(e, str(C.index[-1])))])
-                 for k, v in d["idx"].items()}
+        c_idx = d["idx"]
+        bench = {}
+        for k, v in c_idx.items():
+            cc = v.set_index("date").c
+            bench[k] = bench_stats(cc[(cc.index >= s) & (cc.index <= min(e, str(C.index[-1])))])
         runs = []
         for cost in costs:
             c = dict(cfg, cost=cost)
-            tr, eq, pos = sim(C, O, H, L, Cv, IX, sig, c, s, e)
+            tr, eq, pos = sim(C, O, H, L, Cv, IX, ent, c, s, e, delist=delist, last_bar=lbar)
             st = stats(tr, eq, bench, c, f"{label} · 비용 {cost}%")
             forced = liquidate(pos, C, Cv, str(eq.index[-1]), c) if len(pos) else pd.DataFrame()
             both = pd.concat([tr, forced], ignore_index=True) if len(forced) else tr
@@ -370,9 +525,77 @@ def main():
             runs.append(st)
         out["periods"][label] = {"label": label, "start": s, "end": e, "coverage": why, "runs": runs}
 
+    # ---- 판정 (확인 기간 · 판정 비용) ----
+    def run_at(period_label, cost):
+        p = out["periods"].get(period_label)
+        if not p or "runs" not in p:
+            return None
+        for r in p["runs"]:
+            if abs(r["cost"] - cost) < 1e-9:
+                return r
+        return None
+
+    validate = out["periods"].get("확인 기간", {})
+    if "runs" in validate:
+        sub = {}
+        for k in se.SUBPERIODS:
+            r = run_at(f"하위 {k}", a.cost_judge)
+            if r:
+                sub[k] = r
+        subpass = std.subperiod_verdict(sub) if sub else (None, [])
+        control = None
+        if a.control:
+            control = control_run(C, O, H, L, Cv, IX, sig, dict(cfg, cost=a.cost_judge),
+                                  se.VAL_START, se.VAL_END, delist, lbar, n=a.control,
+                                  shift=(a.fill == se.FILL_ENTRY))
+        judge_rows = []
+        for cost in costs:
+            tgt = run_at("확인 기간", cost)
+            base = run_at("확인 기간", a.cost) if cost > a.cost else None
+            if tgt is None:
+                continue
+            ctrl = None
+            if control and abs(cost - a.cost_judge) < 1e-9:
+                ctrl = dict(runs=control["runs"], diff_avg=round((tgt.get("avg") or 0) - (control["avg"] or 0), 2))
+            j = std.judge(tgt, sensitive=base, control=ctrl, subpass=subpass if cost == a.cost_judge else None,
+                          neighbors=None, stricter_control=not bool(delist))
+            judge_rows.append(dict(cost=cost, label=j["label"], reasons=j["reasons"],
+                                   checks={k: v for k, v in j["checks"].items() if k != "values"}))
+        out["judgment"] = dict(period="확인 기간", judge_cost=a.cost_judge, subpass=subpass,
+                               control=control, rows=judge_rows, labels=list(std.LABELS))
+
+    # ---- 이웃 값 (보고만) ----
+    if a.neighbors and "runs" in validate:
+        grid = []
+        for param, vals in [("stop", [0.04, 0.05, 0.06]),
+                            ("dry", [0.7, 0.8, 0.9]),
+                            ("pull", None)]:
+            for v in (vals or ["loose", "core", "tight"]):
+                c = dict(cfg, cost=a.cost_judge)
+                if param == "stop":
+                    c["stop"] = v
+                elif param == "dry":
+                    c["dry"] = v
+                    c["stop"] = a.stop
+                else:
+                    c["stop"] = a.stop
+                    c["pull_hi"], c["pull_lo"] = ({"loose": (1.04, 0.96), "core": (a.pull_hi, a.pull_lo),
+                                                   "tight": (1.00, 1.00)}[v])
+                sg = se.signals(IX, cap, earn, brake, mkt, C, c)
+                ent2 = sg.shift(1).fillna(False) if a.fill == se.FILL_ENTRY else sg
+                tr, eq, pos = sim(C, O, H, L, Cv, IX, ent2, c, se.VAL_START, se.VAL_END,
+                                  delist=delist, last_bar=lbar)
+                forced = liquidate(pos, C, Cv, str(eq.index[-1]), c) if len(pos) else pd.DataFrame()
+                both = pd.concat([tr, forced], ignore_index=True) if len(forced) else tr
+                st = stats(both, eq, {}, c, f"이웃 {param}={v}")
+                grid.append(dict(param=param, value=v, trades=st["trades"], avg=st["avg"],
+                                 avg_trim5=st["avg_trim5"], total_return=st["total_return"]))
+        out["neighbors"] = dict(period="확인 기간", cost=a.cost_judge, rows=grid,
+                                stable=std.neighbor_stable(grid))
+
     if not a.no_log:
         key = {k: v for k, v in cfg.items() if k != "cost"}
-        key["periods"] = periods
+        key["periods"] = [p[0] for p in periods]
         n, total = log_experiment(key, sys.argv[1:])
         out["experiment"] = {"no": n, "total": total, "path": os.path.relpath(EXP_PATH, ROOT)}
 
