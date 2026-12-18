@@ -28,6 +28,7 @@ ap.add_argument("--force", action="store_true", help="이미 받은 연도도 �
 ap.add_argument("--batch", type=int, default=25, help="한 번에 넣을 회사 수 (최대 100)")
 ap.add_argument("--out", default=None, help="저장할 CSV (기본 records/research/dart_op.csv)")
 ap.add_argument("--workers", type=int, default=8)
+ap.add_argument("--with-sales", action="store_true", help="영업이익과 함께 매출액 행도 저장 (느린 전략 A·B 매출 조건용)")
 ap.add_argument("--names-file", default=None,
                 help="{코드: 회사명} JSON. corpCode.xml 에 종목코드가 없는 상장폐지 회사를 이름으로 찾는다")
 a = ap.parse_args()
@@ -79,6 +80,9 @@ if os.path.exists(f_all) and not a.force:      # 이어받기: 이미 받은 연
     done_years = {int(y) for y in old.bsns_year.unique()} - {2026}
     print("이미 받은 연도", sorted(done_years))
 from concurrent.futures import ThreadPoolExecutor, as_completed
+ACCTS = {"영업이익", "영업이익(손실)", "영업손실"}
+if a.with_sales:                     # 매출액 (금융업은 '영업수익')
+    ACCTS |= {"매출액", "수익(매출액)", "매출", "영업수익"}
 B = max(1, min(int(a.batch), 100))
 jobs = [(y, rc, b) for y in years if y not in done_years
         for rc in ["11013", "11012", "11014", "11011"] for b in range(0, len(corps), B)]
@@ -110,7 +114,7 @@ with ThreadPoolExecutor(max(1, a.workers)) as ex:
         got[job] = [{k: r.get(k) for k in ["stock_code", "corp_code", "bsns_year", "reprt_code", "rcept_no", "fs_div",
                                            "sj_div", "account_nm", "thstrm_amount", "thstrm_add_amount",
                                            "frmtrm_amount", "frmtrm_add_amount"]}
-                    for r in (j.get("list") or []) if r.get("account_nm", "").replace(" ", "") in ("영업이익", "영업이익(손실)", "영업손실")]
+                    for r in (j.get("list") or []) if r.get("account_nm", "").replace(" ", "") in ACCTS]
         for r in got[job]:            # 상장폐지 회사는 stock_code 가 비어 올 수 있다 → 요청한 코드로 채운다
             if not str(r.get("stock_code") or "").strip() and r.get("corp_code") in code_of:
                 r["stock_code"] = code_of[r["corp_code"]]

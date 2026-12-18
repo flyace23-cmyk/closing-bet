@@ -1,0 +1,55 @@
+name: slow-earn-dart
+# 느린 실적 전략 A·B 용 DART 분기 실적(영업이익 + 매출액) 수집.
+# records/research/slow_earn/dart_trigger.txt 한 줄에 '대상 연도' (대상: DELIST = 상장폐지 320종목만, ALL = 현재 상장 전 종목 + 상장폐지)
+on:
+  push:
+    branches: [feat/slow-earn-ab]
+    paths:
+      - ".github/workflows/slow-earn-dart.yml"
+      - "records/research/slow_earn/dart_trigger.txt"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: swing-earn-dart-v2
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: dart 영업이익·매출 받기
+        env:
+          DART_KEY: ${{ secrets.DART_KEY }}
+        timeout-minutes: 220
+        run: |
+          D=records/research/slow_earn
+          grep -E '^(DELIST|ALL) [0-9]{4}-[0-9]{4}' $D/dart_trigger.txt | while read M Y; do
+            T=${Y/-/_}
+            if [ "$M" = "ALL" ]; then EXTRA=--all; else EXTRA=; fi
+            python -u tools/research/dart_op.py $EXTRA --with-sales \
+              --codes-file records/research/swing_earn/delist_codes.txt \
+              --names-file records/research/swing_earn/delist_names.json \
+              --years $Y --force --batch 100 --workers 2 \
+              --out $D/dart_${M,,}_$T.csv 2>&1 | tee $D/dart_run_log_${M,,}_$T.txt
+            grep -E "^(종목|이름으로|완료|호출 수|저장)" $D/dart_run_log_${M,,}_$T.txt | sed 's/^/::notice::/' || true
+          done
+      - name: save
+        if: always()
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git checkout -- records/research/dart_op_log.txt 2>/dev/null || true
+          git add records/research/slow_earn || true
+          git diff --cached --quiet && exit 0
+          git commit -m "slow-earn: DART 영업이익·매출 수집 결과"
+          for i in 1 2 3; do
+            if OUT=$( (git fetch origin feat/slow-earn-ab && git rebase --autostash origin/feat/slow-earn-ab && git push origin HEAD:feat/slow-earn-ab) 2>&1 ); then exit 0; fi
+            echo "::warning::save 시도 $i 실패: $(echo "$OUT" | tail -5 | tr '\n' ' ')"
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "::error::save 실패: $(echo "$OUT" | tail -8 | tr '\n' ' ')"
+          exit 1
