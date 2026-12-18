@@ -52,6 +52,65 @@ def load(paths):
     return df
 
 
+SALES_X = 300   # 보고서 매출이 그 회사 다른 보고서 매출 중앙값의 300배 이상
+OP_X = 300      # 영업이익 절댓값이 그 회사 다른 보고서 영업이익 절댓값 중앙값의 300배 이상
+ABS_MAX = 1e15  # 1,000조 원
+OP_OVER_SALES = 3  # 그리고 같은 보고서 매출 절댓값의 3배 이상 (또는 매출 없음)
+
+
+def flag_unit_errors(df):
+    """실적 오류 처리 규칙 (2026-12-18, 사전등록 변경 기록 참고)
+
+    DART 응답에 원·천원·백만원 단위가 섞여 값이 1,000배·1,000,000배로 들어온 보고서가 있다.
+    한 보고서(종목·연도·분기·연결/별도)를 '명백한 오류'로 보는 조건:
+      (가) 매출(당기 3개월 또는 누적)이 그 회사 다른 보고서 매출(당기) 중앙값의 300배 이상
+      (나) 영업이익(당기 또는 누적) 절댓값이 그 회사 다른 보고서 영업이익 절댓값 중앙값의 300배 이상이고,
+           같은 보고서 매출 절댓값의 3배 이상(매출 없으면 이 조건만으로)
+    오류 보고서는 매출·영업이익(당기·누적) 모두 '없음' 처리 → 그 분기가 들어가는 YoY·TTM·Q4 계산도 없음.
+    비교 중앙값은 그 보고서보다 '먼저 접수된' 같은 회사 보고서만 쓴다(미래 정보 없음), 4개 이상일 때.
+    4개 미만이면 절댓값 1,000조 원 이상만 오류로 본다(실제로 나올 수 없는 값).
+    """
+    flags = []
+    df = df.copy()
+    for (code, fs), g in df.groupby(["stock_code", "fs_div"]):
+        rep = {}
+        for (y, q), h in g.groupby(["year", "q"]):
+            s = h[h.kind == "sales"]; o = h[h.kind == "op"]
+            rep[(y, q)] = dict(s=s.cur.iloc[0] if len(s) else None, sc=s.cum.iloc[0] if len(s) else None,
+                               o=o.cur.iloc[0] if len(o) else None, oc=o.cum.iloc[0] if len(o) else None,
+                               rc=h.rcept.max())
+        keys = list(rep)
+        for k in keys:
+            others = [rep[j] for j in keys if j != k and rep[j]["rc"] < rep[k]["rc"]]
+            if len(others) < 4:
+                r = rep[k]
+                big = [v for v in (r["s"], r["sc"], r["o"], r["oc"]) if v is not None and abs(v) >= ABS_MAX]
+                if big:
+                    flags.append(dict(code=code, fs=fs, year=int(k[0]), q=int(k[1]), why=f"절댓값 {big[0]:,.0f} ≥ 1,000조"))
+                continue
+            sv = [abs(r["s"]) for r in others if r["s"] not in (None, 0)]
+            ov = [abs(r["o"]) for r in others if r["o"] not in (None, 0)]
+            r = rep[k]; why = None
+            if len(sv) >= 4:
+                ms = float(pd.Series(sv).median())
+                for v in (r["s"], r["sc"]):
+                    if v is not None and ms > 0 and abs(v) >= SALES_X * ms:
+                        why = f"매출 {v:,.0f} ≥ {SALES_X}×중앙값 {ms:,.0f}"; break
+            if why is None and len(ov) >= 4:
+                mo = float(pd.Series(ov).median())
+                sref = abs(r["s"]) if r["s"] not in (None, 0) else None
+                for v in (r["o"], r["oc"]):
+                    if v is not None and mo > 0 and abs(v) >= OP_X * mo and (sref is None or abs(v) >= OP_OVER_SALES * sref):
+                        why = f"영업이익 {v:,.0f} ≥ {OP_X}×중앙값 {mo:,.0f}"; break
+            if why:
+                flags.append(dict(code=code, fs=fs, year=int(k[0]), q=int(k[1]), why=why))
+    if flags:
+        bad = {(f["code"], f["fs"], f["year"], f["q"]) for f in flags}
+        m = df.apply(lambda r: (r.stock_code, r.fs_div, r.year, r.q) in bad, axis=1)
+        df.loc[m, ["cur", "cum"]] = None
+    return df, flags
+
+
 def build(df):
     have = df[df.kind == "op"].dropna(subset=["cur"]).groupby(["stock_code", "fs_div"]).size().unstack(fill_value=0)
     pick = {}
@@ -98,6 +157,9 @@ def build(df):
 def main(paths):
     paths = paths or sorted(glob.glob(os.path.join(D, "dart_*.csv")))
     df = load(paths)
+    df, flags = flag_unit_errors(df)
+    json.dump(flags, open(os.path.join(os.path.dirname(OUT), "unit_error_flags.json"), "w"), ensure_ascii=False, indent=1)
+    print(f"실적 오류 처리: 보고서 {len(flags)}건 '없음' 처리")
     fund, pick, diag = build(df)
     delist = set(x.strip() for x in open(os.path.join(ROOT, "records", "research", "swing_earn", "delist_codes.txt")) if x.strip())
     cov = collections.defaultdict(lambda: [0, 0])

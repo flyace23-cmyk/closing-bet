@@ -668,3 +668,21 @@ class TestBPriorityAndSkip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_unit_error_flag():
+    """실적 오류 처리: 앞선 보고서 매출 중앙값의 300배 이상이면 그 보고서를 없음 처리, 정상 큰 증가는 남김"""
+    import pandas as pd
+    import fundamentals as F
+    rows = []
+    rc = ["20180515", "20180814", "20181114", "20190401", "20190515", "20190814", "20191114", "20200330"]
+    yq = [(2018, 1), (2018, 2), (2018, 3), (2018, 4), (2019, 1), (2019, 2), (2019, 3), (2019, 4)]
+    for (y, q), r in zip(yq, rc):
+        s = 1e10 * (1000 if (y, q) == (2019, 3) else 1)       # 2019 3분기만 1,000배 단위 오류
+        o = 1e9 * (50 if (y, q) == (2019, 2) else 1)          # 2019 2분기 영업이익 50배 급증(정상)
+        for kind, v in (("sales", s), ("op", o)):
+            rows.append(dict(stock_code="000010", fs_div="CFS", year=y, q=q, rcept=r, kind=kind, cur=v, cum=v))
+    df, flags = F.flag_unit_errors(pd.DataFrame(rows))
+    assert [(f["year"], f["q"]) for f in flags] == [(2019, 3)]
+    assert df[(df.year == 2019) & (df.q == 3)].cur.isna().all()
+    assert df[(df.year == 2019) & (df.q == 2)].cur.notna().all()
