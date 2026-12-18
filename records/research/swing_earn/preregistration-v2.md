@@ -3,7 +3,7 @@ title: "중기 스윙 전략 사전등록 v2 (검증 표준 v2 반영)"
 date: 2026-12-18
 repo: flyace23-cmyk/closing-bet
 branch: feat/swing-earn-draft (PR #1)
-status: 정훈님 승인(2026-12-18) — 6장 판정표를 검증 표준 v2 원문에 맞춰 최종 수정 후 실행
+status: 중단(2026-12-18 11:12 정훈) — 1-A 눌림목은 금지선 L1(평균 보유 20거래일 미만)·L4(가격 패턴 단독)에 걸려 백테스트를 돌리지 않음. 상폐 시세·DART 수집 코드는 느린 전략 A·B(feat/slow-earn-ab)가 재활용
 ---
 
 # 중기 스윙 전략 사전등록 — v2
