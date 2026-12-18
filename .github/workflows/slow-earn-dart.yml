@@ -1,6 +1,7 @@
 name: slow-earn-dart
-# 느린 실적 전략 A·B 용 DART 분기 실적(영업이익 + 매출액) 수집.
-# records/research/slow_earn/dart_trigger.txt 한 줄에 '대상 연도' (대상: DELIST = 상장폐지 320종목만, ALL = 현재 상장 전 종목 + 상장폐지)
+# 느린 실적 전략 A·B 용 DART 분기 실적(영업이익 + 매출액) 수집 — 연도별로 나눠 동시에 받고, 끝난 연도부터 바로 저장한다.
+# 대상: 현재 상장 전 종목 + 상장폐지 320종목(PR #1 delist_codes.txt). DART 응답이 한 번에 40~60초라 연도별로 나눔.
+# 트리거: records/research/slow_earn/dart_trigger.txt 를 바꿔 올리면 다시 돈다. 같은 그룹의 이전 실행은 취소된다.
 on:
   push:
     branches: [feat/slow-earn-ab]
@@ -10,46 +11,48 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: slow-earn-dart
+concurrency:
+  group: slow-earn-dart
+  cancel-in-progress: true
 jobs:
-  run:
+  year:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        year: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2015]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests pandas
-      - name: dart 영업이익·매출 받기
+      - name: dart 영업이익·매출 받기 ${{ matrix.year }}
         env:
           DART_KEY: ${{ secrets.DART_KEY }}
-        timeout-minutes: 220
+        timeout-minutes: 160
         run: |
-          D=records/research/slow_earn
-          grep -E '^(DELIST|ALL) [0-9]{4}-[0-9]{4}' $D/dart_trigger.txt | while read M Y; do
-            T=${Y/-/_}
-            if [ "$M" = "ALL" ]; then EXTRA=--all; else EXTRA=; fi
-            python -u tools/research/dart_op.py $EXTRA --with-sales \
-              --codes-file records/research/swing_earn/delist_codes.txt \
-              --names-file records/research/swing_earn/delist_names.json \
-              --years $Y --force --batch 100 --workers 2 \
-              --out $D/dart_${M,,}_$T.csv 2>&1 | tee $D/dart_run_log_${M,,}_$T.txt
-            grep -E "^(종목|이름으로|완료|호출 수|저장)" $D/dart_run_log_${M,,}_$T.txt | sed 's/^/::notice::/' || true
-          done
+          D=records/research/slow_earn; Y=${{ matrix.year }}
+          python -u tools/research/dart_op.py --all --with-sales \
+            --codes-file records/research/swing_earn/delist_codes.txt \
+            --names-file records/research/swing_earn/delist_names.json \
+            --years $Y-$Y --force --batch 100 --workers 4 \
+            --out $D/dart_all_$Y.csv 2>&1 | tee $D/dart_run_log_$Y.txt
+          echo "::notice::$Y $(grep -E '^(종목|이름으로|완료)' $D/dart_run_log_$Y.txt | tr '\n' ' ')"
       - name: save
         if: always()
         run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
           git checkout -- records/research/dart_op_log.txt 2>/dev/null || true
-          git add records/research/slow_earn || true
+          git add records/research/slow_earn/dart_all_${{ matrix.year }}.csv records/research/slow_earn/dart_run_log_${{ matrix.year }}.txt || true
           git diff --cached --quiet && exit 0
-          git commit -m "slow-earn: DART 영업이익·매출 수집 결과"
-          for i in 1 2 3; do
+          git commit -m "slow-earn: DART 영업이익·매출 ${{ matrix.year }}"
+          for i in 1 2 3 4 5 6; do
             if OUT=$( (git fetch origin feat/slow-earn-ab && git rebase --autostash origin/feat/slow-earn-ab && git push origin HEAD:feat/slow-earn-ab) 2>&1 ); then exit 0; fi
-            echo "::warning::save 시도 $i 실패: $(echo "$OUT" | tail -5 | tr '\n' ' ')"
             git rebase --abort 2>/dev/null || true
-            sleep 5
+            sleep $((RANDOM % 20 + 5))
           done
           echo "::error::save 실패: $(echo "$OUT" | tail -8 | tr '\n' ' ')"
           exit 1

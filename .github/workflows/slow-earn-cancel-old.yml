@@ -1,0 +1,14 @@
+name: slow-earn-cancel-old
+# 이전 판(동시 실행 그룹 swing-earn-dart-v2)으로 돌던 중복 수집을 멈추는 용도. 아무 일도 하지 않는다.
+on:
+  push:
+    branches: [feat/slow-earn-ab]
+    paths: [".github/workflows/slow-earn-cancel-old.yml"]
+concurrency:
+  group: swing-earn-dart-v2
+  cancel-in-progress: true
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "이전 중복 수집 실행 취소"
