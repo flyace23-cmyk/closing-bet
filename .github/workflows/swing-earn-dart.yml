@@ -17,25 +17,33 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests pandas
-      - name: dart 영업이익 받기 (2015~2022)
+      - name: dart 영업이익 받기
         env:
           DART_KEY: ${{ secrets.DART_KEY }}
         timeout-minutes: 150
-        # 받을 연도는 dart_trigger.txt 첫 줄 (예: 2023-2026). 없으면 2015-2022
+        # 받을 연도는 dart_trigger.txt 한 줄에 하나씩 (예: 2015-2022, 2023-2026)
         run: |
-          Y=$(head -1 records/research/swing_earn/dart_trigger.txt 2>/dev/null | tr -d '[:space:]'); Y=${Y:-2015-2022}
-          T=${Y/-/_}
-          python -u tools/research/dart_op.py --all \
-            --codes-file records/research/swing_earn/delist_codes.txt \
-            --names-file records/research/swing_earn/delist_names.json \
-            --years $Y --force --batch 100 --workers 4 \
-            --out records/research/swing_earn/dart_op_$T.csv 2>&1 | tee records/research/swing_earn/dart_run_log_$T.txt
+          for Y in $(grep -E '^[0-9]{4}-[0-9]{4}' records/research/swing_earn/dart_trigger.txt); do
+            T=${Y/-/_}
+            python -u tools/research/dart_op.py --all \
+              --codes-file records/research/swing_earn/delist_codes.txt \
+              --names-file records/research/swing_earn/delist_names.json \
+              --years $Y --force --batch 100 --workers 4 \
+              --out records/research/swing_earn/dart_op_$T.csv 2>&1 | tee records/research/swing_earn/dart_run_log_$T.txt
+          done
       - name: save
         if: always()
         run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
           git add records/research/swing_earn || true
-          git diff --cached --quiet || (git commit -m "swing-earn: DART 영업이익 2015~2022 재수집" && git pull --rebase origin feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft)
+          git diff --cached --quiet && exit 0
+          git commit -m "swing-earn: DART 영업이익 재수집 결과"
+          for i in 1 2 3; do
+            git fetch origin feat/swing-earn-draft && git rebase origin/feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft && exit 0
+            sleep 5
+          done
+          exit 1
