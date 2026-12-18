@@ -115,7 +115,14 @@ def sim(C, O, H, L, Cv, IX, sig, cfg, start, end, delist=None, last_bar=None):
 
     cfg['fill'] == 'next_open' 이면 sig 는 **어제** 신호가 오늘 행에 오도록 밀어 둔 표를 준다
     (호출하는 쪽에서 sig.shift(1) 로 만든다). 'close' 이면 그날 종가에 그날 신호로 산다.
-    delist: {코드: 'YYYYMMDD'} 상장폐지일. 마지막 거래일 종가로 강제 청산한다.
+    delist: {코드: 'YYYYMMDD'} 상장폐지일. last_bar: {코드: 마지막 봉} — 데이터 끝 전에 봉이 끊긴 종목만.
+    마지막 거래일 종가로 강제 청산한다.
+
+    하루 순서 (2026-12-18 고침 — 시간 순서를 실제와 맞춤)
+      ① 시가: 어제 종가 조건으로 정해 둔 매도(다음날 시가) 체결
+      ② 시가: 매수 (next_open). 크기·순서는 **어제까지** 값(어제 평가액, 어제 20일 거래대금)으로 정한다
+      ③ 장중·종가: 손절·익절·종가 조건 판단 (오늘 산 종목 포함), 상장폐지 마지막 날 정리
+      fill == 'close' 이면 ②를 ③ 뒤 종가에 한다 (민감도).
     """
     dates = C.index[(C.index >= start) & (C.index <= end)]
     codes = list(C.columns)
@@ -130,70 +137,86 @@ def sim(C, O, H, L, Cv, IX, sig, cfg, start, end, delist=None, last_bar=None):
     dlast = delist or {}
     lbar = last_bar or {}
     cash, pos, trades, curve = 1.0, {}, [], []
+    prev_eq = 1.0
+
+    def sell(p, share, px, why, day, ti, j):
+        nonlocal cash
+        money = share * p["qty0"] * px * (1 - half_cost)
+        cash += money
+        p["proceeds"] += money
+        p.setdefault("parts", []).append((day, why, px))
+        if ti > 0 and np.isfinite(Ci[ti - 1, j]) and px == Oi[ti, j] and Oi[ti, j] / Ci[ti - 1, j] - 1 <= -0.05:
+            p["gap"] = min(p.get("gap", 0.0), Oi[ti, j] / Ci[ti - 1, j] - 1)   # 갭 위험 기록
+
+    def buy(day, ti):
+        nonlocal cash
+        slots = cfg["max_pos"] - len(pos)
+        if slots <= 0:
+            return []
+        row = S[ti]
+        cand = np.where(row)[0]
+        px_of = Oi[ti] if fill == se.FILL_ENTRY else Ci[ti]
+        rank_t = ti - 1 if (fill == se.FILL_ENTRY and ti > 0) else ti     # 미래 정보 없이 순서 정하기
+        cand = [j for j in cand if codes[j] not in pos and np.isfinite(px_of[j]) and px_of[j] > 0
+                and not (codes[j] in dlast and day >= dlast[codes[j]])]
+        if len(cand) > slots:
+            cand.sort(key=lambda j: -(val[rank_t, j] if np.isfinite(val[rank_t, j]) else 0))
+        base_eq = prev_eq if fill == se.FILL_ENTRY else (
+            cash + sum(p["rest"] * p["qty0"] * Cvi[ti, col[c]] for c, p in pos.items() if np.isfinite(Cvi[ti, col[c]])))
+        new = []
+        for j in cand[:slots]:
+            px = px_of[j]
+            size = min(cfg["pos"] * base_eq, cash)      # 현금 한도 안에서만 (레버리지 없음)
+            if size < 1e-4:
+                continue
+            qty = size / px / (1 + half_cost)              # 매수 비용까지 포함해 현금을 뺀다
+            cost_in = qty * px * (1 + half_cost)
+            cash -= cost_in
+            code = codes[j]
+            pos[code] = dict(new_state(px, day, cfg), qty0=qty, basis=cost_in, proceeds=0.0,
+                             parts=[], name=code)
+            new.append(code)
+        return new
+
     for day in dates:
         ti = C.index.get_loc(day)
-        # 1) 청산
+        # ① 시가 — 어제 정한 매도
+        for code in list(pos):
+            p, j = pos[code], col[code]
+            if p.get("pending") and np.isfinite(Oi[ti, j]):
+                for share, px, why in exit_actions(p, Oi[ti, j], Hi[ti, j], Li[ti, j], Ci[ti, j],
+                                                   ma10[ti, j], ma20[ti, j], cfg):
+                    sell(p, share, px, why, day, ti, j)
+                if p["rest"] <= 1e-9:
+                    _close_trade(trades, pos, code, p, day, C, half_cost)
+        # ② 시가 매수
+        if fill == se.FILL_ENTRY:
+            buy(day, ti)
+        # ③ 장중·종가
         for code in list(pos):
             p, j = pos[code], col[code]
             o, h, l, c = Oi[ti, j], Hi[ti, j], Li[ti, j], Ci[ti, j]
-            gone = (code in dlast and day >= dlast[code]) or (code in lbar and day == lbar[code])
-            if gone:                          # 상장폐지 — 마지막 거래일 종가로 정리
+            gone = (code in dlast and day >= dlast[code]) or (code in lbar and day >= lbar[code])
+            if gone:                          # 상장폐지·데이터 끊김 — 마지막 거래일 종가로 정리
                 px = c if np.isfinite(c) else Cvi[ti, j]
                 if not np.isfinite(px):
-                    continue                  # 마지막 봉이 없으면 다음 날 다시 (기말 청산에서 처리)
-                money = p["rest"] * p["qty0"] * px * (1 - half_cost)
-                cash += money
-                p["proceeds"] += money
-                p.setdefault("parts", []).append((day, "상장폐지", px))
+                    continue
+                sell(p, p["rest"], px, "상장폐지", day, ti, j)
                 p["rest"] = 0.0
                 _close_trade(trades, pos, code, p, day, C, half_cost)
                 continue
-            if not np.isfinite(c) or not np.isfinite(o):
-                continue                      # 거래정지 등 → 그대로 보유 (평가는 Cv 로)
+            if p["date"] == day and fill == se.FILL_SENS:
+                continue                      # 종가에 산 날은 판단하지 않음
+            if not np.isfinite(c) or not np.isfinite(o) or p.get("pending"):
+                continue                      # 거래정지 → 그대로 보유 (평가는 Cv) / 이미 내일 시가 매도 예정
             for share, px, why in exit_actions(p, o, h, l, c, ma10[ti, j], ma20[ti, j], cfg):
-                money = share * p["qty0"] * px * (1 - half_cost)   # share 는 처음 수량 대비 비중, 매도 비용
-                cash += money
-                p["proceeds"] += money
-                if share >= 0.5:
-                    p.setdefault("parts", []).append((day, why, px))
+                sell(p, share, px, why, day, ti, j)
             if p["rest"] <= 1e-9:
                 _close_trade(trades, pos, code, p, day, C, half_cost)
-        # 2) 매수
-        equity = cash + sum(p["rest"] * p["qty0"] * Cvi[ti, col[c]] for c, p in pos.items()
-                            if np.isfinite(Cvi[ti, col[c]]))
-        slots = cfg["max_pos"] - len(pos)
-        if slots > 0:
-            row = S[ti]
-            cand = np.where(row)[0]
-            px_of = Oi[ti] if fill == se.FILL_ENTRY else Ci[ti]
-            cand = [j for j in cand if codes[j] not in pos and np.isfinite(px_of[j]) and px_of[j] > 0
-                    and not (codes[j] in dlast and day >= dlast[codes[j]])]
-            if len(cand) > slots:
-                cand.sort(key=lambda j: -(val[ti, j] if np.isfinite(val[ti, j]) else 0))
-            for j in cand[:slots]:
-                px = px_of[j]
-                size = min(cfg["pos"] * equity, cash)      # 현금 한도 안에서만 (레버리지 없음)
-                if size < 1e-4:
-                    continue
-                qty = size / px / (1 + half_cost)              # 매수 비용까지 포함해 현금을 뺀다
-                cost_in = qty * px * (1 + half_cost)
-                cash -= cost_in
-                code = codes[j]
-                pos[code] = dict(new_state(px, day, cfg), qty0=qty, basis=cost_in, proceeds=0.0,
-                                 parts=[], name=code)
-                # 매수한 날 장중에 손절선을 건드렸는지도 본다 (시가 매수 → 그날 -5% 가능)
-                o, h, l, c = Oi[ti, j], Hi[ti, j], Li[ti, j], Ci[ti, j]
-                if np.isfinite(h) and np.isfinite(l):
-                    p = pos[code]
-                    for share, xpx, why in exit_actions(p, o, h, l, c, ma10[ti, j], ma20[ti, j], cfg):
-                        money = share * p["qty0"] * xpx * (1 - half_cost)
-                        cash += money
-                        p["proceeds"] += money
-                        if share >= 0.5:
-                            p.setdefault("parts", []).append((day, why, xpx))
-                    if p["rest"] <= 1e-9:
-                        _close_trade(trades, pos, code, p, day, C, half_cost)
+        if fill == se.FILL_SENS:
+            buy(day, ti)
         tot = sum(p["rest"] * p["qty0"] * Cvi[ti, col[c]] for c, p in pos.items() if np.isfinite(Cvi[ti, col[c]]))
+        prev_eq = cash + tot
         curve.append((day, cash + tot, tot / (cash + tot) if (cash + tot) > 0 else 0.0))
     eq = pd.DataFrame(curve, columns=["date", "equity", "inv"]).set_index("date")
     return pd.DataFrame(trades), eq, pos
@@ -208,7 +231,8 @@ def _close_trade(trades, pos, code, p, day, C, half_cost):
                        ret=round((p["proceeds"] / p["basis"] - 1) * 100, 2),
                        why=p["parts"][-1][1] if p["parts"] else "기타",
                        peak=round((p["peak"] / p["entry"] - 1) * 100, 1),
-                       half=any(x[1] == "익절" for x in p["parts"]), forced=False))
+                       half=any(x[1] == "익절" for x in p["parts"]), forced=False,
+                       gap=round(p.get("gap", 0.0) * 100, 1)))
     pos.pop(code, None)
 
 
@@ -390,16 +414,18 @@ def load_data(cache, earn, end):
     shares = {r["code"]: r["shares"] for r in d["list"]}
     earn_series = pickle.load(open(earn, "rb")) if os.path.exists(earn) else {}
     C, O, H, L, V = se.tables(px)
-    C = C.loc[:end]; O = O.loc[:end]; H = H.loc[:end]; L = L.loc[:end]; V = V.loc[:end]
+    st = "20140101"        # 고르는 기간(2015-07) 워밍업에 충분. 2003년부터 있는 상폐 종목 봉 때문에 표가 커지는 것 방지
+    C = C.loc[st:end]; O = O.loc[st:end]; H = H.loc[st:end]; L = L.loc[st:end]; V = V.loc[st:end]
     return d, mkt, shares, earn_series, C, O, H, L, V
 
 
 def last_bar_map(C):
     """{코드: 마지막 종가가 있는 날짜} — 상장폐지 종목 강제 청산에 쓴다."""
     out = {}
+    end = str(C.index[-1])
     for c in C.columns:
         s = C[c].dropna()
-        if len(s):
+        if len(s) and str(s.index[-1]) < end:      # 데이터 끝 전에 봉이 끊긴 종목만 (끝까지 있는 종목은 기말 청산으로)
             out[c] = str(s.index[-1])
     return out
 
@@ -513,7 +539,7 @@ def main():
         for k, v in c_idx.items():
             cc = v.set_index("date").c
             bench[k] = bench_stats(cc[(cc.index >= s) & (cc.index <= min(e, str(C.index[-1])))])
-        runs = []
+        runs, keep = [], None
         for cost in costs:
             c = dict(cfg, cost=cost)
             tr, eq, pos = sim(C, O, H, L, Cv, IX, ent, c, s, e, delist=delist, last_bar=lbar)
@@ -523,9 +549,12 @@ def main():
             st["open_at_end"] = len(pos)
             st["liquidated_all"] = stats(both, eq, bench, c, f"{label} · 비용 {cost}% · 기말청산")
             runs.append(st)
-        out["periods"][label] = {"label": label, "start": s, "end": e, "coverage": why, "runs": runs}
+            if abs(cost - a.cost_judge) < 1e-9:
+                keep = both
+        out["periods"][label] = {"label": label, "start": s, "end": e, "coverage": why, "runs": runs,
+                                 "_trades": keep}
 
-    # ---- 판정 (확인 기간 · 판정 비용) ----
+    # ---- 판정 (표준 v2 B 수익형 — tools/swing_earn/standard.py, v2eval.py) ----
     def run_at(period_label, cost):
         p = out["periods"].get(period_label)
         if not p or "runs" not in p:
@@ -537,61 +566,65 @@ def main():
 
     validate = out["periods"].get("확인 기간", {})
     if "runs" in validate:
-        sub = {}
+        import v2eval as ev
+        trials_prev = 13                          # 사전등록 10장: 이전 탐색 13개
+        trials = trials_prev + (len(json.load(open(EXP_PATH)).get("experiments", []))
+                                if (os.path.exists(EXP_PATH) and not a.no_log) else 1)
+        strict = (not bool(delist)) or trials > std.TRIALS_STRICT
+        extra = std.STRICT_ADD if strict else 0.0
+        sub_core = {}
         for k in se.SUBPERIODS:
-            r = run_at(f"하위 {k}", a.cost_judge)
-            if r:
-                sub[k] = r
-        subpass = std.subperiod_verdict(sub) if sub else (None, [])
+            rj, rb = run_at(f"하위 {k}", a.cost_judge), run_at(f"하위 {k}", a.cost)
+            if rj and rb:
+                sub_core[k] = std.b_core(rj, rb, extra)
         control = None
         if a.control:
-            control = control_run(C, O, H, L, Cv, IX, sig, dict(cfg, cost=a.cost_judge),
-                                  se.VAL_START, se.VAL_END, delist, lbar, n=a.control,
-                                  shift=(a.fill == se.FILL_ENTRY))
-        judge_rows = []
-        for cost in costs:
-            tgt = run_at("확인 기간", cost)
-            base = run_at("확인 기간", a.cost) if cost > a.cost else None
-            if tgt is None:
-                continue
-            ctrl = None
-            if control and abs(cost - a.cost_judge) < 1e-9:
-                ctrl = dict(runs=control["runs"], diff_avg=round((tgt.get("avg") or 0) - (control["avg"] or 0), 2))
-            j = std.judge(tgt, sensitive=base, control=ctrl, subpass=subpass if cost == a.cost_judge else None,
-                          neighbors=None, stricter_control=not bool(delist))
-            judge_rows.append(dict(cost=cost, label=j["label"], reasons=j["reasons"],
-                                   checks={k: v for k, v in j["checks"].items() if k != "values"}))
-        out["judgment"] = dict(period="확인 기간", judge_cost=a.cost_judge, subpass=subpass,
-                               control=control, rows=judge_rows, labels=list(std.LABELS))
+            pool = ev.universe_mask(IX, cap, earn, brake, mkt, C, cfg)
+            control = ev.control_test(sig, pool, C, O, H, L, IX, dict(cfg, cost=a.cost_judge),
+                                      se.VAL_START, se.VAL_END, delist, lbar, n=a.control)
+            control["select"] = ev.control_test(sig, pool, C, O, H, L, IX, dict(cfg, cost=a.cost_judge),
+                                                se.SEL_START, se.SEL_END, delist, lbar, n=max(1, a.control // 4))
+        grid_rows, grid = [], dict(G6=None, share=None, edge=[])
+        if a.neighbors:
+            ctx = dict(C=C, H=H, V=V, IX=IX, earn=earn, brake=brake, cfg=cfg, earn_series=earn_series,
+                       idx_raw=d["idx"], cap=cap, mkt=mkt)
 
-    # ---- 이웃 값 (보고만) ----
-    if a.neighbors and "runs" in validate:
-        grid = []
-        for param, vals in [("stop", [0.04, 0.05, 0.06]),
-                            ("dry", [0.7, 0.8, 0.9]),
-                            ("pull", None)]:
-            for v in (vals or ["loose", "core", "tight"]):
-                c = dict(cfg, cost=a.cost_judge)
-                if param == "stop":
-                    c["stop"] = v
-                elif param == "dry":
-                    c["dry"] = v
-                    c["stop"] = a.stop
-                else:
-                    c["stop"] = a.stop
-                    c["pull_hi"], c["pull_lo"] = ({"loose": (1.04, 0.96), "core": (a.pull_hi, a.pull_lo),
-                                                   "tight": (1.00, 1.00)}[v])
-                sg = se.signals(IX, cap, earn, brake, mkt, C, c)
-                ent2 = sg.shift(1).fillna(False) if a.fill == se.FILL_ENTRY else sg
-                tr, eq, pos = sim(C, O, H, L, Cv, IX, ent2, c, se.VAL_START, se.VAL_END,
-                                  delist=delist, last_bar=lbar)
-                forced = liquidate(pos, C, Cv, str(eq.index[-1]), c) if len(pos) else pd.DataFrame()
-                both = pd.concat([tr, forced], ignore_index=True) if len(forced) else tr
-                st = stats(both, eq, {}, c, f"이웃 {param}={v}")
-                grid.append(dict(param=param, value=v, trades=st["trades"], avg=st["avg"],
-                                 avg_trim5=st["avg_trim5"], total_return=st["total_return"]))
-        out["neighbors"] = dict(period="확인 기간", cost=a.cost_judge, rows=grid,
-                                stable=std.neighbor_stable(grid))
+            def run_period(c, ix, sg):
+                e2 = sg.shift(1).fillna(False) if a.fill == se.FILL_ENTRY else sg
+                res = []
+                for cost in (a.cost_judge, a.cost):
+                    cc = dict(c, cost=cost)
+                    tr, eq, pos = sim(C, O, H, L, Cv, ix, e2, cc, se.VAL_START, se.VAL_END,
+                                      delist=delist, last_bar=lbar)
+                    forced = liquidate(pos, C, Cv, str(eq.index[-1]), cc) if len(pos) else pd.DataFrame()
+                    both = pd.concat([tr, forced], ignore_index=True) if len(forced) else tr
+                    res.append(stats(both, eq, {}, cc))
+                return res[0], res[1]
+            grid_rows = ev.run_grid(ctx, run_period, extra)
+            grid = std.grid_ok(grid_rows)
+        tr_sel = out["periods"].get("고르는 기간", {}).get("_trades")
+        tr_val = validate.get("_trades")
+        n_tot = (len(tr_sel) if tr_sel is not None else 0) + (len(tr_val) if tr_val is not None else 0)
+        stocks = len(set(tr_sel.code if tr_sel is not None and len(tr_sel) else [])
+                     | set(tr_val.code if tr_val is not None and len(tr_val) else []))
+        yrs = (len(C.index[(C.index >= se.SEL_START) & (C.index <= se.VAL_END)]) / 245)
+        sample = std.sample_ok(n_tot, len(tr_val) if tr_val is not None else 0, stocks,
+                               round(n_tot / yrs, 1) if yrs else None)
+        j = std.judge(run_at("고르는 기간", a.cost_judge), run_at("고르는 기간", a.cost),
+                      run_at("확인 기간", a.cost_judge), run_at("확인 기간", a.cost),
+                      sub_core, control["t"] if control else None, grid, sample,
+                      survivor_bias=not bool(delist), trials=trials)
+        out["judgment"] = dict(period="확인 기간", judge_cost=a.cost_judge, label=j["label"],
+                               reasons=j["reasons"], checks=j["checks"], detail=j["detail"],
+                               subperiods=sub_core, control=control, trials=trials,
+                               gap=ev.gap_report(tr_val), labels=list(std.LABELS))
+        if grid_rows:
+            out["neighbors"] = dict(period="확인 기간", rows=grid_rows, summary=grid)
+    for p in out["periods"].values():
+        t = p.pop("_trades", None)
+        if a.json and t is not None and len(t):
+            os.makedirs(os.path.dirname(a.json), exist_ok=True)
+            t.to_csv(os.path.splitext(a.json)[0] + f"_trades_{p['start']}_{p['end']}.csv", index=False)
 
     if not a.no_log:
         key = {k: v for k, v in cfg.items() if k != "cost"}

@@ -106,52 +106,83 @@ class TestExits(unittest.TestCase):
 
 
 class TestJudge(unittest.TestCase):
-    def run_base(self, **kw):
-        r = dict(trades=200, avg=0.5, avg_trim5=0.2, total_return=40.0, calmar=0.8, mdd=-18.0,
-                 kospi=dict(ret=10.0, calmar=0.3, mdd=-30.0),
-                 kosdaq=dict(ret=5.0, calmar=0.2, mdd=-35.0))
-        r.update(kw)
-        return r
+    """표준 v2 B 수익형 판정 (standard.judge)"""
+    def mk(self, avg=1.0, trim=0.5, cagr=10.0, calmar=1.0, mdd=-15.0, kc=0.5):
+        return dict(avg=avg, avg_trim5=trim, cagr=cagr, calmar=calmar, mdd=mdd, kospi=dict(calmar=kc))
+
+    def args(self, **kw):
+        good = dict(ok=True)
+        base = dict(sel_j=self.mk(), sel_b=self.mk(), val_j=self.mk(), val_b=self.mk(),
+                    sub_core={k: good for k in "abcd"}, control_t=3.0,
+                    grid=dict(G6=True, share=0.9, edge=[]),
+                    sample=std.sample_ok(400, 150, 120, 40), survivor_bias=False, trials=14)
+        base.update(kw)
+        return base
 
     def test_pass(self):
-        j = std.judge(self.run_base(), sensitive=self.run_base(avg_trim5=0.25),
-                      control=dict(diff_avg=0.4, runs=20), subpass=(3, ["2015~19", "2020~22", "2023~24"]),
-                      neighbors=True)
-        self.assertEqual(j["label"], "통과")
+        self.assertEqual(std.judge(**self.args())["label"], "통과")
 
-    def test_conditional_on_subperiods(self):
-        j = std.judge(self.run_base(), sensitive=self.run_base(), control=dict(diff_avg=0.4),
-                      subpass=(2, ["2020~22", "2023~24"]), neighbors=True)
-        self.assertEqual(j["label"], "조건부 통과")
-
-    def test_drop_when_no_edge(self):
-        j = std.judge(self.run_base(avg_trim5=-0.1), sensitive=self.run_base(),
-                      control=dict(diff_avg=0.4))
+    def test_drop_when_both_periods_no_edge(self):
+        bad = self.mk(avg=-0.2, trim=-0.5)
+        j = std.judge(**self.args(sel_j=bad, sel_b=bad, val_j=bad, val_b=bad))
         self.assertEqual(j["label"], "버림")
 
-    def test_drop_when_control_same(self):
-        j = std.judge(self.run_base(), sensitive=self.run_base(), control=dict(diff_avg=0.03))
-        self.assertEqual(j["label"], "버림")
-
-    def test_survivor_stricter(self):
-        j = std.judge(self.run_base(), sensitive=self.run_base(), control=dict(diff_avg=0.15),
-                      subpass=(4, []), neighbors=True, stricter_control=True)
-        self.assertEqual(j["label"], "버림")      # 생존 편향 있으면 +0.20%p 필요
-
-    def test_watch(self):
-        j = std.judge(self.run_base(mdd=-30.0), sensitive=self.run_base(), control=dict(diff_avg=0.4))
-        self.assertEqual(j["label"], "관찰")
-
-    def test_reference_small_sample(self):
-        j = std.judge(self.run_base(trades=12))
+    def test_reference_when_one_period_only(self):
+        bad = self.mk(avg=-0.2, trim=-0.5)
+        j = std.judge(**self.args(sel_j=bad, sel_b=bad))
         self.assertEqual(j["label"], "참고")
 
-    def test_subperiod_verdict(self):
-        a = self.run_base()
-        b = self.run_base(total_return=-5.0)
-        n, ok = std.subperiod_verdict({"2015~19": a, "2020~22": a, "2023~24": b, "2025~26": a})
-        self.assertEqual(n, 3)
-        self.assertNotIn("2023~24", ok)
+    def test_conditional_one_miss(self):
+        j = std.judge(**self.args(control_t=1.5))
+        self.assertEqual(j["label"], "조건부 통과")
+
+    def test_watch_two_miss(self):
+        j = std.judge(**self.args(control_t=1.5, grid=dict(G6=False, share=0.5, edge=["stop"])))
+        self.assertEqual(j["label"], "관찰")
+
+    def test_watch_when_account_misses(self):
+        # B4(칼마 우위) 미달 1개 → 조건부가 아니라 관찰 (조건부 통과는 칼마 우위가 필수)
+        j = std.judge(**self.args(val_j=self.mk(calmar=0.3, kc=0.5)))
+        self.assertEqual(j["label"], "관찰")
+
+    def test_watch_small_sample(self):
+        j = std.judge(**self.args(sample=std.sample_ok(120, 40, 60, 30)))
+        self.assertEqual(j["label"], "관찰")
+
+    def test_survivor_stricter_b1(self):
+        thin = self.mk(avg=0.05)
+        j = std.judge(**self.args(sel_j=thin, val_j=thin, survivor_bias=True))
+        self.assertEqual(j["label"], "버림")       # +0.10%p 기준이라 0.05 는 미달
+
+    def test_trials_over_20_need_t25(self):
+        j = std.judge(**self.args(control_t=2.2, trials=25))
+        self.assertFalse(j["checks"]["B3"])
+
+    def test_grid_edge(self):
+        g = std.grid_ok([dict(param="stop", step=-1, ok=True), dict(param="stop", step=0, ok=True),
+                         dict(param="stop", step=1, ok=False)])
+        self.assertFalse(g["G6"])
+        self.assertEqual(g["edge"], ["stop"])
+
+
+class TestTiming(unittest.TestCase):
+    def test_stop_cash_not_used_same_open(self):
+        """장중 손절로 생긴 현금은 그날 시가 매수에 못 쓴다 (시간 순서)"""
+        C, O, H, L = frames({"A": [100, 100, 100], "B": [100, 100, 100]})
+        L = pd.DataFrame({"A": [99, 90, 99], "B": [99, 99, 99]}, index=C.index)
+        sig = pd.DataFrame({"A": [True, False, False], "B": [False, True, False]}, index=C.index)
+        cfg = dict(CFG, pos=1.0, max_pos=2)
+        tr, eq, pos = bt.sim(C, O, H, L, C.copy(), ix(C, 0.0), sig.shift(1).fillna(False), cfg,
+                             C.index[0], C.index[-1])
+        # A: 2일차 시가 매수 → 같은 날 장중 손절. B: 3일차 시가에 산다 (A 손절 현금은 3일차에 쓸 수 있음)
+        self.assertEqual(len(tr), 1)
+        self.assertIn("B", pos)
+
+    def test_last_bar_only_for_early_stop(self):
+        C, O, H, L = frames({"A": [100, 100, 100], "B": [100, 100, np.nan]})
+        lb = bt.last_bar_map(C)
+        self.assertNotIn("A", lb)                 # 끝까지 있는 종목은 강제 청산 대상 아님
+        self.assertEqual(lb["B"], C.index[1])
 
 
 class TestDelistList(unittest.TestCase):
@@ -256,8 +287,9 @@ class TestSmoke(unittest.TestCase):
             if "runs" in p:
                 self.assertGreater(len(p["runs"]), 0)
                 break
-        self.assertIn("rows", out["judgment"])
-        self.assertTrue(out["neighbors"]["rows"])
+        self.assertIn(out["judgment"]["label"], std.LABELS)
+        self.assertIsNotNone(out["judgment"]["control"]["t"])
+        self.assertEqual(len(out["neighbors"]["rows"]), 3 * len(__import__("v2eval").GRID))
 
 
 if __name__ == "__main__":
