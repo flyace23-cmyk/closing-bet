@@ -666,6 +666,148 @@ class TestBPriorityAndSkip(unittest.TestCase):
         self.assertAlmostEqual(tr.loc["B1", "exit_px"], 12345.0, places=4)
 
 
+# ----------------------------------------------------------------------
+# 6. 청산 규칙 사전등록 v1 — ① 200일선, ② -15% 손절, ③ -20% 트레일링
+# ----------------------------------------------------------------------
+def _scale_stock(d, code, start, factor, cols=("O", "H", "L", "C")):
+    """start 이후 code의 OHLC에 factor를 곱한다(합성 충격)."""
+    mask = d.C.index >= start
+    for nm in cols:
+        getattr(d, nm).loc[mask, code] = getattr(d, nm).loc[mask, code] * factor
+
+
+class TestExitRulesA(unittest.TestCase):
+    def _cfg(self):
+        return E.default_config_a(slots=3, buffer_rank=2, cost=0.35)
+
+    def test_baseline_unchanged_when_exit_rule_none(self):
+        d = a_fixture()
+        base = E.run_a(d, self._cfg(), start="20201001", verbose=False)
+        again = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule=None)
+        self.assertTrue(base["trades"].equals(again["trades"]))
+        self.assertIn("A3", base["open_positions"])
+        self.assertNotIn("200일선이탈", set(base["trades"]["why"]))
+        self.assertNotIn("손절15", set(base["trades"]["why"]))
+        self.assertNotIn("트레일링20", set(base["trades"]["why"]))
+
+    def test_01_ma200_close_below_exits_next_open(self):
+        d = a_fixture()
+        # A3 는 11/2 매수 뒤 유지된다. 12/15 종가부터 급락시켜 200일선 아래로.
+        _scale_stock(d, "A3", "20201215", 0.5)
+        entry = d.pos["20201102"]
+        gi = d.pos["20201215"]
+        ma = d.C["A3"].iloc[gi - 199: gi + 1].mean()
+        self.assertLess(d.C.at["20201215", "A3"], ma)
+        res = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="ma200")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["A3", "why"], "200일선이탈")
+        self.assertEqual(tr.loc["A3", "exit"], "20201216")          # 종가 조건 → 다음날 시가
+        self.assertAlmostEqual(tr.loc["A3", "exit_px"], round(d.O.at["20201216", "A3"], 4), places=4)
+        self.assertEqual(tr.loc["A3", "entry"], "20201102")
+
+    def test_02_stop15_intraday_low_fills_at_stop_price(self):
+        d = a_fixture()
+        entry_px = d.O.at["20201102", "A3"]
+        stop_px = entry_px * 0.85
+        # 12/1 시가는 손절가 위, 저가만 손절가 아래로 찍는다.
+        d.L.at["20201201", "A3"] = stop_px * 0.99
+        self.assertGreater(d.O.at["20201201", "A3"], stop_px)
+        res = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="stop15")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["A3", "why"], "손절15")
+        self.assertEqual(tr.loc["A3", "exit"], "20201201")          # 장중 즉시
+        self.assertAlmostEqual(tr.loc["A3", "exit_px"], round(stop_px, 4), places=4)
+
+    def test_02b_stop15_gap_open_below_stop_fills_at_open(self):
+        d = a_fixture()
+        entry_px = d.O.at["20201102", "A3"]
+        stop_px = entry_px * 0.85
+        gap_px = stop_px * 0.90
+        d.O.at["20201201", "A3"] = gap_px
+        d.L.at["20201201", "A3"] = gap_px * 0.98
+        d.H.at["20201201", "A3"] = max(d.O.at["20201201", "A3"], d.C.at["20201201", "A3"])
+        res = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="stop15")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["A3", "why"], "손절15")
+        self.assertEqual(tr.loc["A3", "exit"], "20201201")
+        self.assertAlmostEqual(tr.loc["A3", "exit_px"], round(gap_px, 4), places=4)
+
+    def test_02c_stop15_applies_on_entry_day(self):
+        d = a_fixture()
+        entry_px = d.O.at["20201102", "A3"]
+        stop_px = entry_px * 0.85
+        d.L.at["20201102", "A3"] = stop_px * 0.99        # 시가 매수 직후 장중 손절
+        res = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="stop15")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["A3", "why"], "손절15")
+        self.assertEqual(tr.loc["A3", "exit"], "20201102")
+        self.assertAlmostEqual(tr.loc["A3", "exit_px"], round(stop_px, 4), places=4)
+
+    def test_03_trail20_from_close_peak_exits_next_open(self):
+        d = a_fixture()
+        gi = d.pos["20201215"]
+        peak = d.C.loc[:"20201214", "A3"].max()
+        # 12/15 종가가 그때까지 최고 종가의 78%로 떨어지게 한다
+        factor = (peak * 0.78) / d.C.at["20201215", "A3"]
+        _scale_stock(d, "A3", "20201215", factor)
+        self.assertLessEqual(d.C.at["20201215", "A3"], peak * 0.80)
+        res = E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="trail20")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["A3", "why"], "트레일링20")
+        self.assertEqual(tr.loc["A3", "exit"], "20201216")
+        self.assertAlmostEqual(tr.loc["A3", "exit_px"], round(d.O.at["20201216", "A3"], 4), places=4)
+
+    def test_unknown_exit_rule_rejected(self):
+        d = a_fixture()
+        with self.assertRaises(ValueError):
+            E.run_a(d, self._cfg(), start="20201001", verbose=False, exit_rule="bogus")
+
+
+class TestExitRulesB(unittest.TestCase):
+    def test_b_stop15_and_ma200_are_wired(self):
+        # 200일 이력이 있도록 2020-01 부터 데이터를 만든다.
+        dates = bdays("2020-01-02", "2021-08-31")
+        codes = ["B1", "B2", "B3"]
+        px = {c: np.full(len(dates), 10000.0) for c in codes}
+        i1 = dates.index("20210202")
+        px["B1"][i1:] *= 1.05
+        px["B2"][i1:] *= 1.03
+        px["B3"][i1:] *= 1.01
+        funds = {"B1": {"amt": 100.0}, "B2": {"amt": 80.0}, "B3": {"amt": 60.0}}
+        # b_data 는 dates 미지정 시 기본 날짜를 쓰므로 직접 만든다
+        d_dates = dates
+        fund = {}
+        for c in codes:
+            fund[c] = pd.DataFrame([
+                dict(year=2019, q=1, rcept="20190515", op=100.0, sales=1000.0, fs="CFS"),
+                dict(year=2020, q=1, rcept="20210201", op=100.0 + funds[c]["amt"], sales=1200.0, fs="CFS"),
+            ])
+        d = mk_data(d_dates, px, fund=fund, mkt={c: "KOSPI" for c in codes})
+        d.O.loc["20210203", "B1"] = 11000.0
+        cfg = E.default_config_b(min_pool=3, top_pct=0.67, slots=2)
+        # 기준선: B1 은 40거래일 뒤 종가 청산
+        base = E.run_b(d, cfg, start="20210201", verbose=False)
+        self.assertEqual(base["trades"].set_index("code").loc["B1", "why"], "보유종료")
+        # ② 손절: 진입 다음날 저가가 -15% 아래
+        import copy
+        d2 = copy.deepcopy(d)
+        stop_px = 11000.0 * 0.85
+        d2.L.at["20210204", "B1"] = stop_px * 0.99
+        res = E.run_b(d2, cfg, start="20210201", verbose=False, exit_rule="stop15")
+        tr = res["trades"].set_index("code")
+        self.assertEqual(tr.loc["B1", "why"], "손절15")
+        self.assertEqual(tr.loc["B1", "exit"], "20210204")
+        self.assertAlmostEqual(tr.loc["B1", "exit_px"], round(stop_px, 4), places=4)
+        # ① 200일선: 2/8 종가부터 급락시켜 다음날 시가 청산
+        d3 = copy.deepcopy(d)
+        _scale_stock(d3, "B1", "20210208", 0.5)
+        res3 = E.run_b(d3, cfg, start="20210201", verbose=False, exit_rule="ma200")
+        tr3 = res3["trades"].set_index("code")
+        self.assertEqual(tr3.loc["B1", "why"], "200일선이탈")
+        self.assertEqual(tr3.loc["B1", "exit"], "20210209")
+        self.assertAlmostEqual(tr3.loc["B1", "exit_px"], round(d3.O.at["20210209", "B1"], 4), places=4)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

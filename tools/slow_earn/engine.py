@@ -64,6 +64,31 @@ INDUSTRY_DEFAULT = os.path.join(SLOW_DIR, "industry.json")
 END_DEFAULT = "20260911"        # 2026-09-14부터 네이버 일봉에 애프터장이 섞인다
 COST_DEFAULT = 0.35             # 왕복 %
 
+# 청산 규칙 사전등록 v1 (records/research/slow_earn/peregistration-exit-v1.md)
+#   종류: None(기준선) / "ma200" / "stop15" / "trail20" — 각각 독립, 진입은 손대지 않는다.
+EXIT_RULES = (None, "ma200", "stop15", "trail20")
+EXIT_REASONS = {"ma200": "200일선이탈", "stop15": "손절15", "trail20": "트레일링20"}
+MA200_EXIT_WINDOW = 200
+STOP15_PCT = 15.0
+TRAIL20_PCT = 20.0
+
+
+def _norm_exit_rule(exit_rule):
+    if exit_rule in (None, "", "none", "None"):
+        return None
+    if exit_rule not in ("ma200", "stop15", "trail20"):
+        raise ValueError(f"알 수 없는 exit_rule: {exit_rule!r}")
+    return exit_rule
+
+
+def _ma200_exit(data):
+    """종목별 종가(data.C)의 200거래일 단순이동평균. 한 번만 계산해 data에 붙여 둔다."""
+    m = getattr(data, "_ma200_exit_cache", None)
+    if m is None:
+        m = data.C.rolling(MA200_EXIT_WINDOW, min_periods=MA200_EXIT_WINDOW).mean()
+        data._ma200_exit_cache = m
+    return m
+
 
 # ======================================================================
 # 공통 도구
@@ -604,12 +629,15 @@ def decide_a(snap, holdings, prev_signal_date, cfg):
     return dict(sells=sells, keep=keep, buys=buys, filter_on=True)
 
 
-def run_a(data, cfg=None, start=None, end=None, verbose=True):
+def run_a(data, cfg=None, start=None, end=None, verbose=True, exit_rule=None):
     """A 실적추세 백테스트(엔진). start~end(기본은 data 전체, end 는 data.end 로 자른다).
 
+    exit_rule: None(기준선) / "ma200" / "stop15" / "trail20" — 청산 규칙 사전등록 v1의 추가 청산.
+    진입 결정(decide_a)·기존 청산은 exit_rule 과 무관하게 그대로다.
     반환: dict(trades=DataFrame, equity=Series, decisions=list, open_positions=dict, stats=dict)
     """
     cfg = dict(default_config_a(), **(cfg or {}))
+    exit_rule = _norm_exit_rule(exit_rule)
     end = str(end or data.end)
     end = min(end, data.end)
     dates = [d for d in data.dates if d <= end and (start is None or d >= str(start))]
@@ -618,10 +646,15 @@ def run_a(data, cfg=None, start=None, end=None, verbose=True):
     lookup = data.lookup()
     prep = data.prep()
     O, C, Cv = data.O, data.C, prep["Cv"]
+    L = data.L
     half = cfg["cost"] / 200.0
     cash, pos, trades, decisions, curve = 1.0, {}, [], [], []
     pending_sells, pending_buys = {}, []
     prev_signal_date = None
+    ma200 = _ma200_exit(data) if exit_rule == "ma200" else None
+    overlay_pending = {}          # {코드: 사유} — 다음 거래일 시가 청산 예약 (①·③)
+    stop_mult = 1.0 - STOP15_PCT / 100.0
+    trail_mult = 1.0 - TRAIL20_PCT / 100.0
 
     def close_pos(code, day, px, why):
         nonlocal cash
@@ -644,6 +677,24 @@ def run_a(data, cfg=None, start=None, end=None, verbose=True):
             px = O.at[d, code] if code in O.columns else np.nan
             if np.isfinite(px) and px > 0:
                 close_pos(code, d, float(px), pending_sells.pop(code))
+        # 1b) 추가 청산 예약(①·③) 시가 체결 — 기존 매도 다음, 매수 전
+        for code in list(overlay_pending):
+            if code not in pos:
+                overlay_pending.pop(code, None)
+                continue
+            px = O.at[d, code] if code in O.columns else np.nan
+            if np.isfinite(px) and px > 0:
+                close_pos(code, d, float(px), overlay_pending.pop(code))
+        # 1c) ② 손절: 시가가 손절가 이하인 전일 보유분은 시가 청산
+        if exit_rule == "stop15":
+            for code in list(pos):
+                p = pos[code]
+                if p["entry_date"] == d:
+                    continue
+                o = O.at[d, code] if code in O.columns else np.nan
+                stop_px = p["entry_px"] * stop_mult
+                if np.isfinite(o) and o > 0 and o <= stop_px:
+                    close_pos(code, d, float(o), EXIT_REASONS["stop15"])
         if pending_buys:
             eq_open = cash + sum(p["qty"] * (O.at[d, c] if (c in O.columns and np.isfinite(O.at[d, c]) and O.at[d, c] > 0)
                                             else Cv.at[d, c]) for c, p in pos.items()
@@ -661,7 +712,17 @@ def run_a(data, cfg=None, start=None, end=None, verbose=True):
                 qty = budget / (float(px) * (1 + half))
                 cash -= qty * float(px) * (1 + half)
                 pos[code] = dict(qty=qty, basis=qty * float(px) * (1 + half), entry_date=d,
-                                 entry_px=float(px))
+                                 entry_px=float(px), peak=float(px))
+        # 1d) ② 손절: 장중 저가가 손절가 이하 (그날 시가 매수분 포함)
+        if exit_rule == "stop15":
+            for code in list(pos):
+                p = pos[code]
+                lo = L.at[d, code] if code in L.columns else np.nan
+                o = O.at[d, code] if code in O.columns else np.nan
+                stop_px = p["entry_px"] * stop_mult
+                if np.isfinite(lo) and lo > 0 and np.isfinite(o) and o > 0 and lo <= stop_px:
+                    px = float(o) if o < stop_px else float(stop_px)
+                    close_pos(code, d, px, EXIT_REASONS["stop15"])
         # 2) 장중·종가: 상장폐지/데이터 끝 강제 청산 (마지막 거래일 종가)
         for code in list(pos):
             lb = data.last_bar.get(code)
@@ -669,6 +730,24 @@ def run_a(data, cfg=None, start=None, end=None, verbose=True):
                 px = C.at[d, code] if code in C.columns else np.nan
                 if np.isfinite(px) and px > 0:
                     close_pos(code, d, float(px), "상장폐지" if code in data.delisted else "데이터끝")
+        # 2b) 종가 조건 청산(①·③) → 다음 거래일 시가 예약
+        if exit_rule in ("ma200", "trail20"):
+            for code in list(pos):
+                if code in pending_sells or code in overlay_pending:
+                    continue
+                c = C.at[d, code] if code in C.columns else np.nan
+                if not (np.isfinite(c) and c > 0):
+                    continue
+                if exit_rule == "trail20":
+                    p = pos[code]
+                    pk = max(float(p.get("peak", p["entry_px"])), float(c))
+                    p["peak"] = pk
+                    if c <= pk * trail_mult:
+                        overlay_pending[code] = EXIT_REASONS["trail20"]
+                else:
+                    ma = ma200.at[d, code] if code in ma200.columns else np.nan
+                    if np.isfinite(ma) and c < ma:
+                        overlay_pending[code] = EXIT_REASONS["ma200"]
         # 3) 월말 판단 (오늘 종가까지 알 수 있었던 값만)
         if _month_end(data.dates, gi):
             snap = a_snapshot(data, gi, cfg, lookup, prep)
@@ -686,7 +765,7 @@ def run_a(data, cfg=None, start=None, end=None, verbose=True):
     eqs = pd.Series(dict(curve), dtype=float)
     tr = pd.DataFrame(trades)
     out = dict(trades=tr, equity=eqs, decisions=decisions, open_positions=pos,
-               stats=a_stats(tr, eqs))
+               stats=a_stats(tr, eqs), exit_rule=exit_rule)
     if verbose:
         print(f"[A] 거래 {len(tr)}건 · 완료 거래 평균 {out['stats'].get('trade', {}).get('avg')}% "
               f"· 상위5% 뺀 평균 {out['stats'].get('trade', {}).get('avg_trim5')}% "
@@ -871,14 +950,24 @@ def _b_skipped_return(data, sig, cfg, half, end):
     return ((px * (1 - half)) / (float(o) * (1 + half)) - 1) * 100
 
 
-def run_b(data, cfg=None, start=None, end=None, verbose=True):
-    """B 실적드리프트 백테스트(엔진)."""
+def run_b(data, cfg=None, start=None, end=None, verbose=True, exit_rule=None):
+    """B 실적드리프트 백테스트(엔진).
+
+    exit_rule: None(기준선) / "ma200" / "stop15" / "trail20" — 청산 규칙 사전등록 v1의 추가 청산.
+    신호·매수 규칙은 exit_rule 과 무관하게 그대로다.
+    """
     cfg = dict(default_config_b(), **(cfg or {}))
+    exit_rule = _norm_exit_rule(exit_rule)
     end = min(str(end or data.end), data.end)
     lookup = data.lookup()
     prep = data.prep()
     O, C, Cv = data.O, data.C, prep["Cv"]
+    L = data.L
     half = cfg["cost"] / 200.0
+    ma200 = _ma200_exit(data) if exit_rule == "ma200" else None
+    overlay_pending = {}          # {코드: 사유} — 다음 거래일 시가 청산 예약 (①·③)
+    stop_mult = 1.0 - STOP15_PCT / 100.0
+    trail_mult = 1.0 - TRAIL20_PCT / 100.0
     signals = build_b_signals(data, cfg, lookup, prep, end)
     by_entry = defaultdict(list)
     for s in signals:
@@ -902,6 +991,24 @@ def run_b(data, cfg=None, start=None, end=None, verbose=True):
 
     for d in dates:
         gi = data.pos[d]
+        # 1a) 추가 청산 예약(①·③) 시가 체결 — 매수 전
+        for code in list(overlay_pending):
+            if code not in pos:
+                overlay_pending.pop(code, None)
+                continue
+            px = O.at[d, code] if code in O.columns else np.nan
+            if np.isfinite(px) and px > 0:
+                close_pos(code, d, float(px), overlay_pending.pop(code))
+        # 1b) ② 손절: 시가가 손절가 이하인 전일 보유분은 시가 청산
+        if exit_rule == "stop15":
+            for code in list(pos):
+                p = pos[code]
+                if p["entry_date"] == d:
+                    continue
+                o = O.at[d, code] if code in O.columns else np.nan
+                stop_px = p["entry_px"] * stop_mult
+                if np.isfinite(o) and o > 0 and o <= stop_px:
+                    close_pos(code, d, float(o), EXIT_REASONS["stop15"])
         # 1) 시가: t+2 매수
         cands = by_entry.get(d, [])
         if cands:
@@ -944,7 +1051,17 @@ def run_b(data, cfg=None, start=None, end=None, verbose=True):
                     cash[0] -= qty * px * (1 + half)
                     pos[code] = dict(qty=qty, basis=qty * px * (1 + half), entry_date=d,
                                      entry_px=px, entry_idx=gi, exit_due=gi + cfg["hold"],
-                                     ratio=s["ratio"], excess=s["excess"])
+                                     ratio=s["ratio"], excess=s["excess"], peak=px)
+        # 1c) ② 손절: 장중 저가가 손절가 이하 (그날 시가 매수분 포함)
+        if exit_rule == "stop15":
+            for code in list(pos):
+                p = pos[code]
+                lo = L.at[d, code] if code in L.columns else np.nan
+                o = O.at[d, code] if code in O.columns else np.nan
+                stop_px = p["entry_px"] * stop_mult
+                if np.isfinite(lo) and lo > 0 and np.isfinite(o) and o > 0 and lo <= stop_px:
+                    px = float(o) if o < stop_px else float(stop_px)
+                    close_pos(code, d, px, EXIT_REASONS["stop15"])
         # 2) 종가: 40거래일 뒤 청산 / 상장폐지 강제 청산
         for code in list(pos):
             p = pos[code]
@@ -956,6 +1073,24 @@ def run_b(data, cfg=None, start=None, end=None, verbose=True):
                 continue
             if gi >= p["exit_due"] and np.isfinite(px) and px > 0:
                 close_pos(code, d, float(px), "보유종료")
+        # 2b) 종가 조건 청산(①·③) → 다음 거래일 시가 예약
+        if exit_rule in ("ma200", "trail20"):
+            for code in list(pos):
+                if code in overlay_pending:
+                    continue
+                c = C.at[d, code] if code in C.columns else np.nan
+                if not (np.isfinite(c) and c > 0):
+                    continue
+                if exit_rule == "trail20":
+                    p = pos[code]
+                    pk = max(float(p.get("peak", p["entry_px"])), float(c))
+                    p["peak"] = pk
+                    if c <= pk * trail_mult:
+                        overlay_pending[code] = EXIT_REASONS["trail20"]
+                else:
+                    ma = ma200.at[d, code] if code in ma200.columns else np.nan
+                    if np.isfinite(ma) and c < ma:
+                        overlay_pending[code] = EXIT_REASONS["ma200"]
         # 3) 평가액
         eq = cash[0] + sum(p["qty"] * (Cv.at[d, c] if (c in Cv.columns and np.isfinite(Cv.at[d, c]))
                                         else p["entry_px"]) for c, p in pos.items())
@@ -979,7 +1114,8 @@ def run_b(data, cfg=None, start=None, end=None, verbose=True):
     eqs = pd.Series(dict(curve), dtype=float)
     tr = pd.DataFrame(trades)
     out = dict(trades=tr, equity=eqs, skipped=skipped, skipped_summary=skipped_summary,
-               signals=signals, open_positions=pos, stats=b_stats(tr, eqs, skipped_summary))
+               signals=signals, open_positions=pos, stats=b_stats(tr, eqs, skipped_summary),
+               exit_rule=exit_rule)
     if verbose:
         print(f"[B] 신호 {len(signals)} · 거래 {len(tr)}건 · 평균 {out['stats'].get('trade', {}).get('avg')}% "
               f"· 상위5% 뺀 평균 {out['stats'].get('trade', {}).get('avg_trim5')}% "
