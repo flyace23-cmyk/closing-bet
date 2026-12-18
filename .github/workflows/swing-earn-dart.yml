@@ -39,11 +39,15 @@ jobs:
         if: always()
         run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
+          git checkout -- records/research/dart_op_log.txt 2>/dev/null || true   # dart_op.py 가 고치는 기존 파일은 되돌림
           git add records/research/swing_earn || true
           git diff --cached --quiet && exit 0
           git commit -m "swing-earn: DART 영업이익 재수집 결과"
           for i in 1 2 3; do
-            git fetch origin feat/swing-earn-draft && git rebase origin/feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft && exit 0
+            if OUT=$( (git fetch origin feat/swing-earn-draft && git rebase --autostash origin/feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft) 2>&1 ); then exit 0; fi
+            echo "::warning::save 시도 $i 실패: $(echo "$OUT" | tail -5 | tr '\n' ' ')"
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
+          echo "::error::save 실패: $(echo "$OUT" | tail -8 | tr '\n' ' ')"
           exit 1
