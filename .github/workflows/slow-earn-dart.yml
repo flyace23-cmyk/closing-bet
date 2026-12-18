@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: swing-earn-dart-v2
+concurrency: slow-earn-dart
 jobs:
   run:
     runs-on: ubuntu-latest
