@@ -24,12 +24,15 @@ jobs:
         env:
           DART_KEY: ${{ secrets.DART_KEY }}
         timeout-minutes: 150
+        # 받을 연도는 dart_trigger.txt 첫 줄 (예: 2023-2026). 없으면 2015-2022
         run: |
+          Y=$(head -1 records/research/swing_earn/dart_trigger.txt 2>/dev/null | tr -d '[:space:]'); Y=${Y:-2015-2022}
+          T=${Y/-/_}
           python -u tools/research/dart_op.py --all \
             --codes-file records/research/swing_earn/delist_codes.txt \
             --names-file records/research/swing_earn/delist_names.json \
-            --years 2015-2022 --force --batch 100 --workers 4 \
-            --out records/research/swing_earn/dart_op_2015_2022.csv 2>&1 | tee records/research/swing_earn/dart_run_log.txt
+            --years $Y --force --batch 100 --workers 4 \
+            --out records/research/swing_earn/dart_op_$T.csv 2>&1 | tee records/research/swing_earn/dart_run_log_$T.txt
       - name: save
         if: always()
         run: |
