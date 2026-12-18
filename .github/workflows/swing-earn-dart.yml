@@ -1,0 +1,38 @@
+name: swing-earn-dart
+# 중기 스윙 검증용 DART 영업이익 재수집 (2015~2022, 현재 상장 전 종목 + 상장폐지 320종목)
+# feat/swing-earn-draft 에 이 파일이나 트리거 파일을 올리면 한 번 돈다. 결과 CSV를 같은 브랜치에 커밋한다.
+on:
+  push:
+    branches: [feat/swing-earn-draft]
+    paths:
+      - ".github/workflows/swing-earn-dart.yml"
+      - "records/research/swing_earn/dart_trigger.txt"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: swing-earn-dart
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: dart 영업이익 받기 (2015~2022)
+        env:
+          DART_KEY: ${{ secrets.DART_KEY }}
+        timeout-minutes: 150
+        run: |
+          python -u tools/research/dart_op.py --all \
+            --codes-file records/research/swing_earn/delist_codes.txt \
+            --names-file records/research/swing_earn/delist_names.json \
+            --years 2015-2022 --force --batch 100 --workers 4 \
+            --out records/research/swing_earn/dart_op_2015_2022.csv 2>&1 | tee records/research/swing_earn/dart_run_log.txt
+      - name: save
+        if: always()
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add records/research/swing_earn || true
+          git diff --cached --quiet || (git commit -m "swing-earn: DART 영업이익 2015~2022 재수집" && git pull --rebase origin feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft)

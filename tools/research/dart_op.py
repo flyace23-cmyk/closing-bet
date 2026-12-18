@@ -28,6 +28,8 @@ ap.add_argument("--force", action="store_true", help="이미 받은 연도도 �
 ap.add_argument("--batch", type=int, default=25, help="한 번에 넣을 회사 수 (최대 100)")
 ap.add_argument("--out", default=None, help="저장할 CSV (기본 records/research/dart_op.csv)")
 ap.add_argument("--workers", type=int, default=8)
+ap.add_argument("--names-file", default=None,
+                help="{코드: 회사명} JSON. corpCode.xml 에 종목코드가 없는 상장폐지 회사를 이름으로 찾는다")
 a = ap.parse_args()
 
 OUT = os.path.join(ROOT, "records", "research"); os.makedirs(OUT, exist_ok=True)
@@ -41,8 +43,26 @@ if a.codes_file:                      # 상장폐지 종목까지 지정해서 �
     codes = list(dict.fromkeys(codes + extra)) if a.all else extra
 elif os.path.exists(cf) and not a.all:   # 신호가 나온 종목만 (속도)
     codes = [x.strip() for x in open(cf) if x.strip()]
-corps = sorted({cm[c] for c in codes if c in cm})
-print("종목", len(L), "corp 매핑", len(corps), "batch", a.batch)
+code_of = {cm[c]: c for c in codes if c in cm}      # corp_code → 우리가 요청한 종목코드
+miss = [c for c in codes if c not in cm]
+if miss and a.names_file:
+    # 상장폐지 회사는 corpCode.xml 에서 stock_code 가 빠진 경우가 있다 → 회사명으로 찾는다 (이름이 하나만 맞을 때만)
+    import io, re, zipfile
+    names = json.load(open(a.names_file, encoding="utf-8"))
+    z = zipfile.ZipFile(io.BytesIO(md.S.get("https://opendart.fss.or.kr/api/corpCode.xml",
+                                            params=dict(crtfc_key=info.KEY), timeout=120).content))
+    xml = z.read(z.namelist()[0]).decode("utf-8")
+    by_name = {}
+    for cc, nm in re.findall(r"<corp_code>(\d+)</corp_code>\s*<corp_name>([^<]*)</corp_name>", xml):
+        by_name.setdefault(nm.strip(), []).append(cc)
+    found = 0
+    for c in miss:
+        cands = by_name.get(str(names.get(c, "")).strip(), [])
+        if len(cands) == 1 and cands[0] not in code_of:
+            code_of[cands[0]] = c; found += 1
+    print("이름으로 찾은 상장폐지 회사", found, "/", len(miss), flush=True)
+corps = sorted(code_of)
+print("종목", len(L), "요청", len(codes), "corp 매핑", len(corps), "batch", a.batch, flush=True)
 if a.years:
     y0, y1 = (int(x) for x in a.years.split("-"))
 else:
@@ -70,7 +90,10 @@ def one(job):
             j = md.S.get("https://opendart.fss.or.kr/api/fnlttMultiAcnt.json",
                          params=dict(crtfc_key=info.KEY, corp_code=",".join(corps[b:b + B]), bsns_year=str(year), reprt_code=rc),
                          timeout=180).json()
-            return job, j, time.time() - t0
+            if j.get("status") in ("000", "013") or t == 2:
+                return job, j, time.time() - t0
+            time.sleep(20)            # 020(요청 제한) 등 → 잠깐 쉬고 다시
+            continue
         except Exception:
             time.sleep(3)
     return job, None, time.time() - t0
@@ -88,6 +111,9 @@ with ThreadPoolExecutor(max(1, a.workers)) as ex:
                                            "sj_div", "account_nm", "thstrm_amount", "thstrm_add_amount",
                                            "frmtrm_amount", "frmtrm_add_amount"]}
                     for r in (j.get("list") or []) if r.get("account_nm", "").replace(" ", "") in ("영업이익", "영업이익(손실)", "영업손실")]
+        for r in got[job]:            # 상장폐지 회사는 stock_code 가 비어 올 수 있다 → 요청한 코드로 채운다
+            if not str(r.get("stock_code") or "").strip() and r.get("corp_code") in code_of:
+                r["stock_code"] = code_of[r["corp_code"]]
         # 연도 단위로 다 받았으면 저장 (중간에 끊겨도 이어받기 가능)
         y = job[0]
         if all((y, rc, b) in got for rc in ["11013", "11012", "11014", "11011"] for b in range(0, len(corps), B)):
@@ -96,4 +122,5 @@ with ThreadPoolExecutor(max(1, a.workers)) as ex:
             pd.DataFrame(rows).to_csv(f_all, index=False); print("저장", y, len(rows), flush=True)
 pd.DataFrame(rows).to_csv(f_all, index=False)
 open(os.path.join(OUT, "dart_op_log.txt"), "w").write("\n".join(log))
-print("완료", len(rows))
+bad = [x for x in log if not x.endswith((" 000", " 013"))]
+print("완료", len(rows), "실패 호출", len(bad), bad[:10])
