@@ -1,0 +1,253 @@
+{
+"date": "20261218",
+"kospi": -0.06,
+"kosdaq": 0.47,
+"adv": 1343,
+"dec": 964,
+"flat": 117,
+"limit_up": 4,
+"limit_down": 0,
+"value_total": 205068,
+"hot": [
+{
+"name": "5G(5세대 이동통신)",
+"n": 6,
+"lead": "우리넷",
+"lead_ret": 25.18,
+"second": "코위버",
+"second_ret": 20.16
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 5,
+"lead": "우리넷",
+"lead_ret": 25.18,
+"second": "코위버",
+"second_ret": 20.16
+},
+{
+"name": "치매",
+"n": 4,
+"lead": "지투지바이오",
+"lead_ret": 13.85,
+"second": "펩트론",
+"second_ret": 11.99
+}
+],
+"themes": [
+{
+"name": "오가노이드",
+"n": 9,
+"avg": 6.24,
+"up5": 4,
+"lead": "엠비디",
+"lead_ret": 30.0,
+"second": "티앤알바이오팹",
+"second_ret": 9.86
+},
+{
+"name": "원자력발전소 해체",
+"n": 15,
+"avg": 4.9,
+"up5": 5,
+"lead": "오르비텍",
+"lead_ret": 29.0,
+"second": "우진",
+"second_ret": 7.56
+},
+{
+"name": "광통신(광케이블/광섬유 등)",
+"n": 15,
+"avg": 4.89,
+"up5": 4,
+"lead": "우리넷",
+"lead_ret": 25.18,
+"second": "한국첨단소재",
+"second_ret": 16.67
+},
+{
+"name": "양자암호/양자컴퓨팅",
+"n": 27,
+"avg": 4.47,
+"up5": 9,
+"lead": "우리넷",
+"lead_ret": 25.18,
+"second": "코위버",
+"second_ret": 20.16
+},
+{
+"name": "조선",
+"n": 6,
+"avg": 4.46,
+"up5": 2,
+"lead": "HD현대중공업",
+"lead_ret": 7.34,
+"second": "HD한국조선해양",
+"second_ret": 5.59
+},
+{
+"name": "면역항암제",
+"n": 34,
+"avg": 3.71,
+"up5": 10,
+"lead": "넥스아이",
+"lead_ret": 15.27,
+"second": "에이프릴바이오",
+"second_ret": 13.62
+},
+{
+"name": "의료AI",
+"n": 27,
+"avg": 3.5,
+"up5": 6,
+"lead": "뷰노",
+"lead_ret": 13.56,
+"second": "씨어스",
+"second_ret": 13.02
+},
+{
+"name": "탄소나노튜브(CNT)",
+"n": 5,
+"avg": 3.14,
+"up5": 1,
+"lead": "오픈베이스",
+"lead_ret": 9.66,
+"second": "상보",
+"second_ret": 2.58
+},
+{
+"name": "원자력발전",
+"n": 50,
+"avg": 2.93,
+"up5": 9,
+"lead": "오르비텍",
+"lead_ret": 29.0,
+"second": "삼미금속",
+"second_ret": 23.45
+},
+{
+"name": "항공기부품",
+"n": 16,
+"avg": 2.9,
+"up5": 2,
+"lead": "오르비텍",
+"lead_ret": 29.0,
+"second": "한국카본",
+"second_ret": 8.81
+},
+{
+"name": "유전자 치료제/분석",
+"n": 39,
+"avg": 2.88,
+"up5": 8,
+"lead": "아이엠비디엑스",
+"lead_ret": 29.86,
+"second": "지니너스",
+"second_ret": 17.27
+},
+{
+"name": "통신장비",
+"n": 47,
+"avg": 2.83,
+"up5": 9,
+"lead": "우리넷",
+"lead_ret": 25.18,
+"second": "코위버",
+"second_ret": 20.16
+}
+],
+"themes_worst": [
+{
+"name": "지역화폐",
+"n": 5,
+"avg": -2.97,
+"up5": 0,
+"lead": "코나아이",
+"lead_ret": 1.46,
+"second": "갤럭시아머니트리",
+"second_ret": -1.27
+},
+{
+"name": "면세점",
+"n": 8,
+"avg": -1.94,
+"up5": 0,
+"lead": "신세계",
+"lead_ret": 0.79,
+"second": "호텔신라",
+"second_ret": 0.0
+},
+{
+"name": "스페이스X(SpaceX)",
+"n": 14,
+"avg": -1.48,
+"up5": 0,
+"lead": "세아베스틸지주",
+"lead_ret": 1.75,
+"second": "켄코아에어로스페이스",
+"second_ret": 1.33
+},
+{
+"name": "서울고속버스터미널 재개발 수혜",
+"n": 5,
+"avg": -1.29,
+"up5": 0,
+"lead": "신세계",
+"lead_ret": 0.79,
+"second": "천일고속",
+"second_ret": 0.0
+},
+{
+"name": "우주태양광(페로브스카이트 등)",
+"n": 10,
+"avg": -1.12,
+"up5": 0,
+"lead": "야스",
+"lead_ret": 1.6,
+"second": "엘케이켐",
+"second_ret": 1.24
+}
+],
+"leaders": [
+{
+"name": "우리넷",
+"code": "115440",
+"ret": 25.18,
+"value": 1077,
+"theme": "5G(5세대 이동통신)",
+"reason": "테마: OLED(유기 발광 다이오드)"
+},
+{
+"name": "에이엘로봇",
+"code": "471800",
+"ret": 13.38,
+"value": 932,
+"theme": "로봇(산업용/협동로봇 등)",
+"reason": "테마: 로봇(산업용/협동로봇 등)"
+},
+{
+"name": "한컴위드",
+"code": "054920",
+"ret": 11.35,
+"value": 845,
+"theme": "양자암호/양자컴퓨팅",
+"reason": "테마: 인터넷은행"
+},
+{
+"name": "넥스아이",
+"code": "493410",
+"ret": 15.27,
+"value": 738,
+"theme": "면역항암제",
+"reason": "테마: 면역항암제"
+},
+{
+"name": "다우데이타",
+"code": "032190",
+"ret": 29.85,
+"value": 731,
+"theme": "밸류업(24년 기업가치 제고계획 발표)",
+"reason": "뉴스: [ET특징주]다우데이타, 양자보안 사업 협력 보도에 상승세"
+}
+]
+}
