@@ -1,0 +1,1169 @@
+{
+ "meta": {
+  "end": "20260911",
+  "split": "20230101",
+  "last_day": "20260911",
+  "generated": "2026-12-18 17:31"
+ },
+ "A": {
+  "0.35": {
+   "sel": {
+    "n": 221,
+    "avg": 8.819,
+    "avg_trim5": 2.5742,
+    "median": -3.3237,
+    "win_rate": 44.3,
+    "best": 165.42,
+    "worst": -61.75,
+    "gate_ok": true,
+    "pf": 2.32
+   },
+   "conf": {
+    "n": 348,
+    "avg": 1.9483,
+    "avg_trim5": -2.6618,
+    "median": -2.6622,
+    "win_rate": 39.1,
+    "best": 201.67,
+    "worst": -76.51,
+    "gate_ok": false,
+    "pf": 1.27
+   },
+   "all": {
+    "n": 569,
+    "avg": 4.6169,
+    "avg_trim5": -0.9286,
+    "median": -2.8283,
+    "win_rate": 41.1,
+    "best": 201.67,
+    "worst": -76.51,
+    "gate_ok": false,
+    "pf": 1.65
+   },
+   "conf_data_end": 0,
+   "open_positions": 25
+  },
+  "0.50": {
+   "sel": {
+    "n": 221,
+    "avg": 8.6559,
+    "avg_trim5": 2.4205,
+    "median": -3.4686,
+    "win_rate": 44.3,
+    "best": 165.02,
+    "worst": -61.8,
+    "gate_ok": true,
+    "pf": 2.28
+   },
+   "conf": {
+    "n": 348,
+    "avg": 1.7955,
+    "avg_trim5": -2.8077,
+    "median": -2.808,
+    "win_rate": 38.8,
+    "best": 201.22,
+    "worst": -76.54,
+    "gate_ok": false,
+    "pf": 1.24
+   },
+   "all": {
+    "n": 569,
+    "avg": 4.4601,
+    "avg_trim5": -1.0771,
+    "median": -2.9739,
+    "win_rate": 40.9,
+    "best": 201.22,
+    "worst": -76.54,
+    "gate_ok": false,
+    "pf": 1.63
+   },
+   "conf_data_end": 0,
+   "open_positions": 25
+  },
+  "0.70": {
+   "sel": {
+    "n": 221,
+    "avg": 8.4388,
+    "avg_trim5": 2.2159,
+    "median": -3.6615,
+    "win_rate": 43.9,
+    "best": 164.49,
+    "worst": -61.88,
+    "gate_ok": true,
+    "pf": 2.23
+   },
+   "conf": {
+    "n": 348,
+    "avg": 1.5921,
+    "avg_trim5": -3.0019,
+    "median": -3.0023,
+    "win_rate": 38.5,
+    "best": 200.62,
+    "worst": -76.59,
+    "gate_ok": false,
+    "pf": 1.21
+   },
+   "all": {
+    "n": 569,
+    "avg": 4.2514,
+    "avg_trim5": -1.2748,
+    "median": -3.1678,
+    "win_rate": 40.6,
+    "best": 200.62,
+    "worst": -76.59,
+    "gate_ok": false,
+    "pf": 1.59
+   },
+   "conf_data_end": 0,
+   "open_positions": 25
+  },
+  "curve_all": {
+   "total_return": 126.47,
+   "cagr": 10.14,
+   "mdd": -49.49,
+   "calmar": 0.2,
+   "years": 8.46
+  },
+  "curve_sel": {
+   "total_return": 87.82,
+   "cagr": 14.1,
+   "mdd": -24.17,
+   "calmar": 0.58,
+   "years": 4.78
+  },
+  "curve_conf": {
+   "total_return": 20.58,
+   "cagr": 5.22,
+   "mdd": -49.49,
+   "calmar": 0.11,
+   "years": 3.68
+  },
+  "by_year_conf": {
+   "2023": {
+    "n": 116,
+    "avg": 2.0137,
+    "avg_trim5": -1.5819,
+    "median": -2.078,
+    "win_rate": 41.4,
+    "best": 92.81,
+    "worst": -60.31,
+    "gate_ok": false,
+    "pf": 1.35
+   },
+   "2024": {
+    "n": 104,
+    "avg": -0.2672,
+    "avg_trim5": -3.7331,
+    "median": -4.0215,
+    "win_rate": 29.8,
+    "best": 141.73,
+    "worst": -31.98,
+    "gate_ok": false,
+    "pf": 0.95
+   },
+   "2025": {
+    "n": 73,
+    "avg": 10.0026,
+    "avg_trim5": 4.7045,
+    "median": -0.1265,
+    "win_rate": 49.3,
+    "best": 115.91,
+    "worst": -38.12,
+    "gate_ok": true,
+    "pf": 3.13
+   },
+   "2026": {
+    "n": 55,
+    "avg": -4.6905,
+    "avg_trim5": -13.3372,
+    "median": -10.3272,
+    "win_rate": 38.2,
+    "best": 201.67,
+    "worst": -76.51,
+    "gate_ok": false,
+    "pf": 0.72
+   }
+  },
+  "by_why_conf": {
+   "순위이탈": 115,
+   "6개월수익": 103,
+   "시장필터": 75,
+   "실적미달": 54,
+   "상장폐지": 1
+  },
+  "periods": {
+   "2016~19": {
+    "trades": {
+     "n": 53,
+     "avg": 3.1272,
+     "avg_trim5": -2.1511,
+     "median": -6.2112,
+     "win_rate": 41.5,
+     "best": 119.37,
+     "worst": -22.01,
+     "gate_ok": false,
+     "pf": 1.44
+    },
+    "curve": {
+     "total_return": 5.59,
+     "cagr": 3.15,
+     "mdd": -9.57,
+     "calmar": 0.33,
+     "years": 1.75
+    }
+   },
+   "2020~22": {
+    "trades": {
+     "n": 168,
+     "avg": 10.6146,
+     "avg_trim5": 4.3757,
+     "median": -2.4585,
+     "win_rate": 45.2,
+     "best": 165.42,
+     "worst": -61.75,
+     "gate_ok": true,
+     "pf": 2.61
+    },
+    "curve": {
+     "total_return": 77.88,
+     "cagr": 20.94,
+     "mdd": -19.21,
+     "calmar": 1.09,
+     "years": 3.03
+    }
+   },
+   "2023~24": {
+    "trades": {
+     "n": 220,
+     "avg": 0.9355,
+     "avg_trim5": -2.6768,
+     "median": -2.739,
+     "win_rate": 35.9,
+     "best": 141.73,
+     "worst": -60.31,
+     "gate_ok": false,
+     "pf": 1.16
+    },
+    "curve": {
+     "total_return": 6.94,
+     "cagr": 3.42,
+     "mdd": -23.08,
+     "calmar": 0.15,
+     "years": 2.0
+    }
+   },
+   "2025~26": {
+    "trades": {
+     "n": 128,
+     "avg": 3.6891,
+     "avg_trim5": -2.4372,
+     "median": -2.2272,
+     "win_rate": 44.5,
+     "best": 201.67,
+     "worst": -76.51,
+     "gate_ok": false,
+     "pf": 1.37
+    },
+    "curve": {
+     "total_return": 12.76,
+     "cagr": 7.38,
+     "mdd": -49.49,
+     "calmar": 0.15,
+     "years": 1.69
+    }
+   }
+  },
+  "filter_transitions_conf": [
+   [
+    "20221229",
+    false
+   ],
+   [
+    "20230228",
+    true
+   ],
+   [
+    "20230927",
+    false
+   ],
+   [
+    "20231130",
+    true
+   ],
+   [
+    "20240131",
+    false
+   ],
+   [
+    "20240229",
+    true
+   ],
+   [
+    "20240930",
+    false
+   ],
+   [
+    "20250530",
+    true
+   ]
+  ],
+  "control_all": {
+   "total_return": 50.08,
+   "cagr": 4.92,
+   "mdd": -33.21,
+   "calmar": 0.15,
+   "years": 8.46
+  },
+  "control_sel": {
+   "total_return": 42.02,
+   "cagr": 7.62,
+   "mdd": -21.26,
+   "calmar": 0.36,
+   "years": 4.78
+  },
+  "control_conf": {
+   "total_return": 5.68,
+   "cagr": 1.51,
+   "mdd": -33.21,
+   "calmar": 0.05,
+   "years": 3.68
+  },
+  "M2": {
+   "sel_mean_excess": 0.533,
+   "conf_mean_excess": 0.465,
+   "ok": true
+  },
+  "M3": {
+   "t_all": 1.52,
+   "t_sel": 1.99,
+   "t_conf": 0.69,
+   "months": 102,
+   "ok": false
+  },
+  "M4": {
+   "n_all": 569,
+   "n_conf": 348,
+   "ok": true,
+   "note": "순위형은 외표본 기준이 원칙이나 외표본 실적 자료가 없어 '드물게 매매' 건수 기준(100건·확인 30건)으로 대신 봄"
+  },
+  "B1": {
+   "a_trim": 0.17,
+   "c_trim": -0.138,
+   "ok": true
+  },
+  "B2": {
+   "plus": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "ok": true
+  },
+  "kospi_all": {
+   "total_return": 182.52,
+   "cagr": 13.06,
+   "mdd": -42.05,
+   "calmar": 0.31,
+   "years": 8.46
+  },
+  "kospi_conf": {
+   "total_return": 208.97,
+   "cagr": 35.85,
+   "mdd": -38.63,
+   "calmar": 0.93,
+   "years": 3.68
+  },
+  "B4": {
+   "mdd_ok": false,
+   "calmar_ok": false,
+   "conf_cagr_ok": true,
+   "ok": false
+  },
+  "stress_0.50_conf_avg_ok": true,
+  "observations": {
+   "TTM 매출 증가율": {
+    "median": 0.2004,
+    "above": {
+     "n": 170,
+     "avg": 1.4637,
+     "avg_trim5": -2.3867,
+     "median": -2.463,
+     "win_rate": 42.4,
+     "best": 115.91,
+     "worst": -60.31,
+     "gate_ok": false,
+     "pf": 1.19
+    },
+    "below": {
+     "n": 171,
+     "avg": 2.0969,
+     "avg_trim5": -2.8831,
+     "median": -3.3605,
+     "win_rate": 35.7,
+     "best": 201.67,
+     "worst": -62.53,
+     "gate_ok": false,
+     "pf": 1.33
+    },
+    "missing": 7
+   },
+   "20일 거래대금": {
+    "median": 12.9212,
+    "above": {
+     "n": 174,
+     "avg": 1.5968,
+     "avg_trim5": -3.039,
+     "median": -2.7524,
+     "win_rate": 43.1,
+     "best": 115.91,
+     "worst": -76.51,
+     "gate_ok": false,
+     "pf": 1.17
+    },
+    "below": {
+     "n": 174,
+     "avg": 2.2998,
+     "avg_trim5": -2.5092,
+     "median": -2.6401,
+     "win_rate": 35.1,
+     "best": 201.67,
+     "worst": -60.31,
+     "gate_ok": false,
+     "pf": 1.42
+    },
+    "missing": 0
+   }
+  },
+  "top5_conf": [
+   {
+    "code": "126640",
+    "name": "화신정공",
+    "entry": "20260401",
+    "exit": "20260901",
+    "ret": 201.6702,
+    "ttm_sales_growth": 0.17698170542023828,
+    "value20": 4.9248192565
+   },
+   {
+    "code": "006340",
+    "name": "대원전선",
+    "entry": "20240304",
+    "exit": "20241002",
+    "ret": 141.7267,
+    "ttm_sales_growth": -0.03675271209791531,
+    "value20": 2.8772714089999996
+   },
+   {
+    "code": "085620",
+    "name": "미래에셋생명",
+    "entry": "20260102",
+    "exit": "20260701",
+    "ret": 126.8167,
+    "ttm_sales_growth": null,
+    "value20": 9.021617855
+   },
+   {
+    "code": "080580",
+    "name": "오킨스전자",
+    "entry": "20251201",
+    "exit": "20260601",
+    "ret": 115.9097,
+    "ttm_sales_growth": 0.2930086849978275,
+    "value20": 29.388366345
+   },
+   {
+    "code": "402340",
+    "name": "SK스퀘어",
+    "entry": "20250901",
+    "exit": "20251201",
+    "ret": 109.9535,
+    "ttm_sales_growth": -0.4793464270958969,
+    "value20": 585.92201405
+   },
+   {
+    "code": "000660",
+    "name": "SK하이닉스",
+    "entry": "20250901",
+    "exit": "20251201",
+    "ret": 108.1335,
+    "ttm_sales_growth": 0.5685511646916217,
+    "value20": 7286.80440025
+   },
+   {
+    "code": "033640",
+    "name": "네패스",
+    "entry": "20260401",
+    "exit": "20260601",
+    "ret": 107.0698,
+    "ttm_sales_growth": 0.12298924375953124,
+    "value20": 46.736233335
+   },
+   {
+    "code": "002710",
+    "name": "TCC스틸",
+    "entry": "20230302",
+    "exit": "20230403",
+    "ret": 92.8075,
+    "ttm_sales_growth": 0.350183266209217,
+    "value20": 47.93996804
+   },
+   {
+    "code": "241770",
+    "name": "메카로",
+    "entry": "20251201",
+    "exit": "20260401",
+    "ret": 71.5838,
+    "ttm_sales_growth": 0.6188537164223029,
+    "value20": 10.251894675
+   },
+   {
+    "code": "036620",
+    "name": "감성코퍼레이션",
+    "entry": "20230302",
+    "exit": "20231004",
+    "ret": 71.5683,
+    "ttm_sales_growth": 4.16261251402537,
+    "value20": 16.2700463775
+   },
+   {
+    "code": "012860",
+    "name": "모베이스전자",
+    "entry": "20230302",
+    "exit": "20230601",
+    "ret": 66.1875,
+    "ttm_sales_growth": 0.043307713756450594,
+    "value20": 3.603486148
+   },
+   {
+    "code": "044490",
+    "name": "태웅",
+    "entry": "20230601",
+    "exit": "20230901",
+    "ret": 65.2586,
+    "ttm_sales_growth": 0.280246878027272,
+    "value20": 11.870992335
+   },
+   {
+    "code": "241710",
+    "name": "코스메카코리아",
+    "entry": "20240304",
+    "exit": "20240603",
+    "ret": 62.0462,
+    "ttm_sales_growth": 0.17523194093557626,
+    "value20": 59.565619925
+   },
+   {
+    "code": "086520",
+    "name": "에코프로",
+    "entry": "20230601",
+    "exit": "20231004",
+    "ret": 56.1425,
+    "ttm_sales_growth": null,
+    "value20": 5957.842006474
+   },
+   {
+    "code": "352480",
+    "name": "씨앤씨인터내셔널",
+    "entry": "20230601",
+    "exit": "20230901",
+    "ret": 55.6427,
+    "ttm_sales_growth": 0.5871422198083602,
+    "value20": 39.529628125
+   },
+   {
+    "code": "286940",
+    "name": "롯데이노베이트",
+    "entry": "20240102",
+    "exit": "20240201",
+    "ret": 54.5775,
+    "ttm_sales_growth": 0.20470713748657654,
+    "value20": 7.862850275
+   },
+   {
+    "code": "017960",
+    "name": "한국카본",
+    "entry": "20250602",
+    "exit": "20250901",
+    "ret": 51.9672,
+    "ttm_sales_growth": 0.16223944724742245,
+    "value20": 126.76064277
+   }
+  ],
+  "top5_share_conf": 229.9,
+  "m1_corr": {
+   "error": "single positional indexer is out-of-bounds"
+  },
+  "B3": {
+   "cells": [
+    {
+     "slots": 20,
+     "buffer_rank": 25,
+     "top3_pct": 0.3,
+     "sel_trim5": 2.4388,
+     "conf_trim5": -1.8404,
+     "conf_n": 279,
+     "conf_curve": {
+      "total_return": 33.43,
+      "cagr": 8.15,
+      "mdd": -46.51,
+      "calmar": 0.18,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 25,
+     "top3_pct": 0.5,
+     "sel_trim5": 2.2145,
+     "conf_trim5": -2.8206,
+     "conf_n": 296,
+     "conf_curve": {
+      "total_return": 19.81,
+      "cagr": 5.03,
+      "mdd": -48.52,
+      "calmar": 0.1,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 25,
+     "top3_pct": 0.7,
+     "sel_trim5": 1.6179,
+     "conf_trim5": -3.2785,
+     "conf_n": 297,
+     "conf_curve": {
+      "total_return": 7.08,
+      "cagr": 1.87,
+      "mdd": -44.32,
+      "calmar": 0.04,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 50,
+     "top3_pct": 0.3,
+     "sel_trim5": 3.6513,
+     "conf_trim5": -2.9407,
+     "conf_n": 259,
+     "conf_curve": {
+      "total_return": 14.7,
+      "cagr": 3.79,
+      "mdd": -50.31,
+      "calmar": 0.08,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 50,
+     "top3_pct": 0.5,
+     "sel_trim5": 1.9077,
+     "conf_trim5": -3.0269,
+     "conf_n": 270,
+     "conf_curve": {
+      "total_return": 16.83,
+      "cagr": 4.31,
+      "mdd": -50.1,
+      "calmar": 0.09,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 50,
+     "top3_pct": 0.7,
+     "sel_trim5": 3.5778,
+     "conf_trim5": -3.3164,
+     "conf_n": 275,
+     "conf_curve": {
+      "total_return": 7.01,
+      "cagr": 1.86,
+      "mdd": -49.9,
+      "calmar": 0.04,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 100,
+     "top3_pct": 0.3,
+     "sel_trim5": 3.4386,
+     "conf_trim5": -4.0236,
+     "conf_n": 222,
+     "conf_curve": {
+      "total_return": 6.22,
+      "cagr": 1.65,
+      "mdd": -51.65,
+      "calmar": 0.03,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 100,
+     "top3_pct": 0.5,
+     "sel_trim5": 2.3638,
+     "conf_trim5": -4.5109,
+     "conf_n": 234,
+     "conf_curve": {
+      "total_return": 4.01,
+      "cagr": 1.07,
+      "mdd": -51.76,
+      "calmar": 0.02,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 20,
+     "buffer_rank": 100,
+     "top3_pct": 0.7,
+     "sel_trim5": 4.0037,
+     "conf_trim5": -4.7353,
+     "conf_n": 239,
+     "conf_curve": {
+      "total_return": -4.63,
+      "cagr": -1.28,
+      "mdd": -50.02,
+      "calmar": -0.03,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 25,
+     "top3_pct": 0.3,
+     "sel_trim5": 1.9738,
+     "conf_trim5": -1.7924,
+     "conf_n": 352,
+     "conf_curve": {
+      "total_return": 54.66,
+      "cagr": 12.57,
+      "mdd": -43.75,
+      "calmar": 0.29,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 25,
+     "top3_pct": 0.5,
+     "sel_trim5": 1.8101,
+     "conf_trim5": -2.4753,
+     "conf_n": 375,
+     "conf_curve": {
+      "total_return": 21.53,
+      "cagr": 5.44,
+      "mdd": -45.04,
+      "calmar": 0.12,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 25,
+     "top3_pct": 0.7,
+     "sel_trim5": 1.9321,
+     "conf_trim5": -2.7405,
+     "conf_n": 382,
+     "conf_curve": {
+      "total_return": 14.48,
+      "cagr": 3.74,
+      "mdd": -44.13,
+      "calmar": 0.08,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 50,
+     "top3_pct": 0.3,
+     "sel_trim5": 3.0401,
+     "conf_trim5": -1.7037,
+     "conf_n": 328,
+     "conf_curve": {
+      "total_return": 34.45,
+      "cagr": 8.37,
+      "mdd": -49.03,
+      "calmar": 0.17,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 50,
+     "top3_pct": 0.5,
+     "sel_trim5": 2.5742,
+     "conf_trim5": -2.6618,
+     "conf_n": 348,
+     "conf_curve": {
+      "total_return": 20.58,
+      "cagr": 5.22,
+      "mdd": -49.49,
+      "calmar": 0.11,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 50,
+     "top3_pct": 0.7,
+     "sel_trim5": 1.9392,
+     "conf_trim5": -3.3663,
+     "conf_n": 355,
+     "conf_curve": {
+      "total_return": 6.37,
+      "cagr": 1.69,
+      "mdd": -47.85,
+      "calmar": 0.04,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 100,
+     "top3_pct": 0.3,
+     "sel_trim5": 2.291,
+     "conf_trim5": -3.1502,
+     "conf_n": 280,
+     "conf_curve": {
+      "total_return": 22.42,
+      "cagr": 5.65,
+      "mdd": -48.8,
+      "calmar": 0.12,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 100,
+     "top3_pct": 0.5,
+     "sel_trim5": 2.11,
+     "conf_trim5": -3.6891,
+     "conf_n": 295,
+     "conf_curve": {
+      "total_return": 10.48,
+      "cagr": 2.74,
+      "mdd": -50.45,
+      "calmar": 0.05,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 25,
+     "buffer_rank": 100,
+     "top3_pct": 0.7,
+     "sel_trim5": 2.633,
+     "conf_trim5": -4.1942,
+     "conf_n": 302,
+     "conf_curve": {
+      "total_return": -1.58,
+      "cagr": -0.43,
+      "mdd": -47.4,
+      "calmar": -0.01,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 25,
+     "top3_pct": 0.3,
+     "sel_trim5": 1.415,
+     "conf_trim5": -2.0775,
+     "conf_n": 428,
+     "conf_curve": {
+      "total_return": 41.88,
+      "cagr": 9.97,
+      "mdd": -41.65,
+      "calmar": 0.24,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 25,
+     "top3_pct": 0.5,
+     "sel_trim5": 0.6093,
+     "conf_trim5": -2.6492,
+     "conf_n": 449,
+     "conf_curve": {
+      "total_return": 31.95,
+      "cagr": 7.82,
+      "mdd": -41.25,
+      "calmar": 0.19,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 25,
+     "top3_pct": 0.7,
+     "sel_trim5": 1.8286,
+     "conf_trim5": -2.5418,
+     "conf_n": 460,
+     "conf_curve": {
+      "total_return": 23.31,
+      "cagr": 5.86,
+      "mdd": -39.63,
+      "calmar": 0.15,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 50,
+     "top3_pct": 0.3,
+     "sel_trim5": 1.9064,
+     "conf_trim5": -1.9782,
+     "conf_n": 399,
+     "conf_curve": {
+      "total_return": 39.51,
+      "cagr": 9.47,
+      "mdd": -44.26,
+      "calmar": 0.21,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 50,
+     "top3_pct": 0.5,
+     "sel_trim5": 1.636,
+     "conf_trim5": -3.0767,
+     "conf_n": 424,
+     "conf_curve": {
+      "total_return": 17.16,
+      "cagr": 4.39,
+      "mdd": -47.91,
+      "calmar": 0.09,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 50,
+     "top3_pct": 0.7,
+     "sel_trim5": 2.0578,
+     "conf_trim5": -2.6471,
+     "conf_n": 429,
+     "conf_curve": {
+      "total_return": 14.58,
+      "cagr": 3.77,
+      "mdd": -48.28,
+      "calmar": 0.08,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 100,
+     "top3_pct": 0.3,
+     "sel_trim5": 2.4589,
+     "conf_trim5": -2.4747,
+     "conf_n": 338,
+     "conf_curve": {
+      "total_return": 34.74,
+      "cagr": 8.44,
+      "mdd": -45.81,
+      "calmar": 0.18,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 100,
+     "top3_pct": 0.5,
+     "sel_trim5": 1.7646,
+     "conf_trim5": -3.4049,
+     "conf_n": 362,
+     "conf_curve": {
+      "total_return": 15.56,
+      "cagr": 4.01,
+      "mdd": -47.51,
+      "calmar": 0.08,
+      "years": 3.68
+     }
+    },
+    {
+     "slots": 30,
+     "buffer_rank": 100,
+     "top3_pct": 0.7,
+     "sel_trim5": 2.0961,
+     "conf_trim5": -3.9171,
+     "conf_n": 371,
+     "conf_curve": {
+      "total_return": 4.25,
+      "cagr": 1.14,
+      "mdd": -46.48,
+      "calmar": 0.02,
+      "years": 3.68
+     }
+    }
+   ],
+   "same": 0,
+   "total": 27,
+   "ok": false
+  }
+ },
+ "B": {
+  "0.35": {
+   "sel": {
+    "n": 397,
+    "avg": 5.541,
+    "avg_trim5": 1.7294,
+    "median": 1.291,
+    "win_rate": 53.4,
+    "best": 136.93,
+    "worst": -37.72,
+    "gate_ok": true,
+    "pf": 2.17
+   },
+   "conf": {
+    "n": 220,
+    "avg": 6.4916,
+    "avg_trim5": 1.7472,
+    "median": 0.8494,
+    "win_rate": 52.3,
+    "best": 148.42,
+    "worst": -26.47,
+    "gate_ok": true,
+    "pf": 2.73
+   },
+   "conf_data_end": 0
+  },
+  "0.50": {
+   "sel": {
+    "n": 397,
+    "avg": 5.3828,
+    "avg_trim5": 1.5769,
+    "median": 1.1391,
+    "win_rate": 53.1,
+    "best": 136.57,
+    "worst": -37.81,
+    "gate_ok": true,
+    "pf": 2.12
+   },
+   "conf": {
+    "n": 220,
+    "avg": 6.332,
+    "avg_trim5": 1.5947,
+    "median": 0.6982,
+    "win_rate": 52.3,
+    "best": 148.05,
+    "worst": -26.58,
+    "gate_ok": true,
+    "pf": 2.66
+   },
+   "conf_data_end": 0
+  },
+  "0.70": {
+   "sel": {
+    "n": 397,
+    "avg": 5.1723,
+    "avg_trim5": 1.374,
+    "median": 0.937,
+    "win_rate": 52.9,
+    "best": 136.1,
+    "worst": -37.94,
+    "gate_ok": true,
+    "pf": 2.06
+   },
+   "conf": {
+    "n": 220,
+    "avg": 6.1196,
+    "avg_trim5": 1.3917,
+    "median": 0.497,
+    "win_rate": 51.8,
+    "best": 147.55,
+    "worst": -26.73,
+    "gate_ok": true,
+    "pf": 2.57
+   },
+   "conf_data_end": 0
+  },
+  "curve_conf": {
+   "total_return": 95.6,
+   "cagr": 19.99,
+   "mdd": -15.75,
+   "calmar": 1.27,
+   "years": 3.68
+  },
+  "curve_all": {
+   "total_return": 383.24,
+   "cagr": 18.37,
+   "mdd": -27.52,
+   "calmar": 0.67,
+   "years": 9.34
+  },
+  "random_conf": {
+   "n": 4400,
+   "avg": 0.9035,
+   "avg_trim5": -2.9805,
+   "median": -1.6707,
+   "win_rate": 41.3,
+   "best": 556.11,
+   "worst": -99.57,
+   "gate_ok": false,
+   "pf": 1.14
+  },
+  "allU_conf": {
+   "n": 220,
+   "avg": 1.2357,
+   "avg_trim5": 0.9049,
+   "median": 3.2898,
+   "win_rate": 70.0,
+   "best": 10.32,
+   "worst": -25.46,
+   "gate_ok": true,
+   "pf": 1.71
+  },
+  "by_year_conf": {
+   "2023": {
+    "n": 66,
+    "avg": 3.1326,
+    "avg_trim5": -0.1538,
+    "median": -0.4446,
+    "win_rate": 45.5,
+    "best": 94.01,
+    "worst": -26.47,
+    "gate_ok": false,
+    "pf": 1.8
+   },
+   "2024": {
+    "n": 66,
+    "avg": 2.5444,
+    "avg_trim5": 0.4221,
+    "median": 0.8046,
+    "win_rate": 51.5,
+    "best": 81.64,
+    "worst": -15.23,
+    "gate_ok": true,
+    "pf": 1.8
+   },
+   "2025": {
+    "n": 62,
+    "avg": 12.7243,
+    "avg_trim5": 6.9947,
+    "median": 3.2095,
+    "win_rate": 58.1,
+    "best": 148.42,
+    "worst": -24.5,
+    "gate_ok": true,
+    "pf": 4.83
+   },
+   "2026": {
+    "n": 26,
+    "avg": 10.1756,
+    "avg_trim5": 4.98,
+    "median": 1.9348,
+    "win_rate": 57.7,
+    "best": 140.07,
+    "worst": -25.5,
+    "gate_ok": true,
+    "pf": 2.74
+   }
+  }
+ }
+}
