@@ -136,6 +136,8 @@ def main():
         print("이미 있음"); return
     if not is_trading_day(now) and not dry:
         print("휴장"); return
+    if kind == "pre" and now.hour >= 9 and not dry:  # (12/19) 늦게 돌면 장 시작 뒤 '장 전' 정리를 보내지 않음
+        print("늦음 — 장 시작 뒤라 보내지 않음"); return
     hold, watch = targets()
     if kind == "pre":
         y = now - dt.timedelta(days=3 if now.weekday() == 0 else 1)

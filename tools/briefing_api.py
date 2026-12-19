@@ -46,6 +46,8 @@ def main():
         out_path = "/tmp/briefing_test.md"
     if os.path.exists(out_path) and not test:
         print("이미 있음"); return
+    if now.hour >= 9 and not test:  # (12/19) 깃허브 예약이 늦게 돌면 장 시작 뒤 '장전' 브리핑을 보내지 않음
+        print("늦음 — 장 시작 뒤라 보내지 않음"); return
     pm = subprocess.CompletedProcess([], 0, open(test, encoding="utf-8").read(), "") if test else subprocess.run([sys.executable, os.path.join(ROOT, "tools", "premarket.py")],
                         capture_output=True, text=True, cwd=ROOT, timeout=600)
     data = (pm.stdout or "").strip()
