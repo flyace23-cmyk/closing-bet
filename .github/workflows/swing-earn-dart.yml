@@ -1,0 +1,53 @@
+name: swing-earn-dart
+# 중기 스윙 검증용 DART 영업이익 재수집 (2015~2022, 현재 상장 전 종목 + 상장폐지 320종목)
+# feat/swing-earn-draft 에 이 파일이나 트리거 파일을 올리면 한 번 돈다. 결과 CSV를 같은 브랜치에 커밋한다.
+on:
+  push:
+    branches: [feat/swing-earn-draft]
+    paths:
+      - ".github/workflows/swing-earn-dart.yml"
+      - "records/research/swing_earn/dart_trigger.txt"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: swing-earn-dart-v2
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: dart 영업이익 받기
+        env:
+          DART_KEY: ${{ secrets.DART_KEY }}
+        timeout-minutes: 150
+        # 받을 연도는 dart_trigger.txt 한 줄에 하나씩 (예: 2015-2022, 2023-2026)
+        run: |
+          for Y in $(grep -E '^[0-9]{4}-[0-9]{4}' records/research/swing_earn/dart_trigger.txt); do
+            T=${Y/-/_}
+            python -u tools/research/dart_op.py --all \
+              --codes-file records/research/swing_earn/delist_codes.txt \
+              --names-file records/research/swing_earn/delist_names.json \
+              --years $Y --force --batch 100 --workers 4 \
+              --out records/research/swing_earn/dart_op_$T.csv 2>&1 | tee records/research/swing_earn/dart_run_log_$T.txt
+          done
+      - name: save
+        if: always()
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git checkout -- records/research/dart_op_log.txt 2>/dev/null || true   # dart_op.py 가 고치는 기존 파일은 되돌림
+          git add records/research/swing_earn || true
+          git diff --cached --quiet && exit 0
+          git commit -m "swing-earn: DART 영업이익 재수집 결과"
+          for i in 1 2 3; do
+            if OUT=$( (git fetch origin feat/swing-earn-draft && git rebase --autostash origin/feat/swing-earn-draft && git push origin HEAD:feat/swing-earn-draft) 2>&1 ); then exit 0; fi
+            echo "::warning::save 시도 $i 실패: $(echo "$OUT" | tail -5 | tr '\n' ' ')"
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "::error::save 실패: $(echo "$OUT" | tail -8 | tr '\n' ' ')"
+          exit 1
