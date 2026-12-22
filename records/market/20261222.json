@@ -1,0 +1,253 @@
+{
+"date": "20261222",
+"kospi": -2.21,
+"kosdaq": -1.97,
+"adv": 989,
+"dec": 1340,
+"flat": 95,
+"limit_up": 6,
+"limit_down": 2,
+"value_total": 171523,
+"hot": [
+{
+"name": "우주항공산업(누리호/인공위성 등)",
+"n": 5,
+"lead": "AP위성",
+"lead_ret": 29.97,
+"second": "하나에어로",
+"second_ret": 25.99
+},
+{
+"name": "지주사",
+"n": 4,
+"lead": "세아제강지주",
+"lead_ret": 8.91,
+"second": "BGF",
+"second_ret": 8.67
+},
+{
+"name": "코로나19(진단/치료제/백신 개발 등)",
+"n": 3,
+"lead": "소마젠",
+"lead_ret": 13.91,
+"second": "마크로젠",
+"second_ret": 11.9
+}
+],
+"themes": [
+{
+"name": "요소수",
+"n": 5,
+"avg": 7.08,
+"up5": 2,
+"lead": "유니온머티리얼",
+"lead_ret": 17.75,
+"second": "유니온",
+"second_ret": 13.31
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": 5.57,
+"up5": 1,
+"lead": "퀀텀레일",
+"lead_ret": 29.85,
+"second": "옴니시스템",
+"second_ret": 4.56
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 5.02,
+"up5": 3,
+"lead": "쿠콘",
+"lead_ret": 9.45,
+"second": "코나아이",
+"second_ret": 8.02
+},
+{
+"name": "서울고속버스터미널 재개발 수혜",
+"n": 5,
+"avg": 3.58,
+"up5": 2,
+"lead": "동원산업",
+"lead_ret": 8.1,
+"second": "신세계",
+"second_ret": 6.73
+},
+{
+"name": "희귀금속(희토류 등)",
+"n": 17,
+"avg": 3.3,
+"up5": 4,
+"lead": "유니온머티리얼",
+"lead_ret": 17.75,
+"second": "유니온",
+"second_ret": 13.31
+},
+{
+"name": "모더나(MODERNA)",
+"n": 6,
+"avg": 3.19,
+"up5": 1,
+"lead": "소마젠",
+"lead_ret": 13.91,
+"second": "삼성바이오로직스",
+"second_ret": 3.22
+},
+{
+"name": "우주항공산업(누리호/인공위성 등)",
+"n": 40,
+"avg": 2.78,
+"up5": 9,
+"lead": "AP위성",
+"lead_ret": 29.97,
+"second": "하나에어로",
+"second_ret": 25.99
+},
+{
+"name": "일자리(취업)",
+"n": 9,
+"avg": 2.39,
+"up5": 2,
+"lead": "DSC인베스트먼트",
+"lead_ret": 12.01,
+"second": "데이원컴퍼니",
+"second_ret": 8.45
+},
+{
+"name": "화학섬유",
+"n": 6,
+"avg": 2.16,
+"up5": 1,
+"lead": "효성티앤씨",
+"lead_ret": 6.23,
+"second": "태광산업",
+"second_ret": 4.24
+},
+{
+"name": "마켓컬리(kurly)",
+"n": 10,
+"avg": 2.03,
+"up5": 2,
+"lead": "DSC인베스트먼트",
+"lead_ret": 12.01,
+"second": "미래에셋벤처투자",
+"second_ret": 7.35
+},
+{
+"name": "면세점",
+"n": 8,
+"avg": 1.98,
+"up5": 1,
+"lead": "신세계",
+"lead_ret": 6.73,
+"second": "JTC",
+"second_ret": 4.95
+},
+{
+"name": "항공기부품",
+"n": 16,
+"avg": 1.93,
+"up5": 3,
+"lead": "하나에어로",
+"lead_ret": 25.99,
+"second": "켄코아에어로스페이스",
+"second_ret": 6.9
+}
+],
+"themes_worst": [
+{
+"name": "반도체 기판(FC-BGA/PCB/MLB 등)",
+"n": 14,
+"avg": -6.47,
+"up5": 0,
+"lead": "LG이노텍",
+"lead_ret": -1.47,
+"second": "다원넥스뷰",
+"second_ret": -2.48
+},
+{
+"name": "LED장비",
+"n": 11,
+"avg": -5.7,
+"up5": 0,
+"lead": "탑엔지니어링",
+"lead_ret": -1.04,
+"second": "미래컴퍼니",
+"second_ret": -1.71
+},
+{
+"name": "소캠(SOCAMM)",
+"n": 11,
+"avg": -5.43,
+"up5": 0,
+"lead": "LB인베스트먼트",
+"lead_ret": 0.25,
+"second": "ISC",
+"second_ret": -3.66
+},
+{
+"name": "뉴로모픽 반도체",
+"n": 7,
+"avg": -5.21,
+"up5": 0,
+"lead": "앤씨앤",
+"lead_ret": -1.48,
+"second": "에이직랜드",
+"second_ret": -3.22
+},
+{
+"name": "CXL(컴퓨트익스프레스링크)",
+"n": 13,
+"avg": -4.62,
+"up5": 0,
+"lead": "대교",
+"lead_ret": 0.61,
+"second": "국순당",
+"second_ret": 0.14
+}
+],
+"leaders": [
+{
+"name": "데스틴파워",
+"code": "273940",
+"ret": 32.83,
+"value": 10624,
+"theme": "",
+"reason": "뚜렷한 재료 못 찾음"
+},
+{
+"name": "한컴위드",
+"code": "054920",
+"ret": 26.17,
+"value": 2679,
+"theme": "인터넷은행",
+"reason": "뉴스: 한컴위드, PQC 기반 웹 암호화 기술 특허"
+},
+{
+"name": "하나에어로",
+"code": "271160",
+"ret": 25.99,
+"value": 1923,
+"theme": "우주항공산업(누리호/인공위성 등)",
+"reason": "테마: 우주항공산업(누리호/인공위성 등)"
+},
+{
+"name": "AP위성",
+"code": "211270",
+"ret": 29.97,
+"value": 1419,
+"theme": "우주항공산업(누리호/인공위성 등)",
+"reason": "뉴스: AP위성, 초고용량 데이터 초고속 인터페이스 모듈개발 계약"
+},
+{
+"name": "넥스아이",
+"code": "493410",
+"ret": 12.97,
+"value": 849,
+"theme": "면역항암제",
+"reason": "테마: 면역항암제"
+}
+]
+}
