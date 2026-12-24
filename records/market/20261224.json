@@ -1,0 +1,253 @@
+{
+"date": "20261224",
+"kospi": 0.44,
+"kosdaq": -0.45,
+"adv": 1080,
+"dec": 1227,
+"flat": 115,
+"limit_up": 2,
+"limit_down": 0,
+"value_total": 147034,
+"hot": [
+{
+"name": "자동차부품",
+"n": 5,
+"lead": "네오오토",
+"lead_ret": 14.15,
+"second": "화신정공",
+"second_ret": 10.22
+},
+{
+"name": "피지컬 AI/휴머노이드 로봇",
+"n": 5,
+"lead": "디케이티",
+"lead_ret": 11.07,
+"second": "현대오토에버",
+"second_ret": 8.84
+},
+{
+"name": "보안주(정보)",
+"n": 4,
+"lead": "지니언스",
+"lead_ret": 13.98,
+"second": "이글루",
+"second_ret": 10.61
+}
+],
+"themes": [
+{
+"name": "야놀자(Yanolja)",
+"n": 5,
+"avg": 6.23,
+"up5": 1,
+"lead": "아주IB투자",
+"lead_ret": 26.21,
+"second": "SBI인베스트먼트",
+"second_ret": 2.91
+},
+{
+"name": "스페이스X(SpaceX)",
+"n": 14,
+"avg": 3.68,
+"up5": 4,
+"lead": "아주IB투자",
+"lead_ret": 26.21,
+"second": "미래에셋벤처투자",
+"second_ret": 11.53
+},
+{
+"name": "창투사",
+"n": 20,
+"avg": 3.1,
+"up5": 2,
+"lead": "아주IB투자",
+"lead_ret": 26.21,
+"second": "미래에셋벤처투자",
+"second_ret": 11.53
+},
+{
+"name": "무선충전기술",
+"n": 12,
+"avg": 2.43,
+"up5": 3,
+"lead": "비에이치",
+"lead_ret": 21.53,
+"second": "LG이노텍",
+"second_ret": 7.28
+},
+{
+"name": "마이데이터",
+"n": 12,
+"avg": 2.41,
+"up5": 3,
+"lead": "파이오링크",
+"lead_ret": 8.41,
+"second": "파수AI",
+"second_ret": 7.53
+},
+{
+"name": "아이폰",
+"n": 20,
+"avg": 2.08,
+"up5": 2,
+"lead": "비에이치",
+"lead_ret": 21.53,
+"second": "LG이노텍",
+"second_ret": 7.28
+},
+{
+"name": "IT 대표주",
+"n": 6,
+"avg": 2.01,
+"up5": 2,
+"lead": "삼성에스디에스",
+"lead_ret": 5.52,
+"second": "LG전자",
+"second_ret": 5.4
+},
+{
+"name": "딥페이크(deepfake)",
+"n": 13,
+"avg": 1.89,
+"up5": 2,
+"lead": "알체라",
+"lead_ret": 18.89,
+"second": "파수AI",
+"second_ret": 7.53
+},
+{
+"name": "마켓컬리(kurly)",
+"n": 10,
+"avg": 1.83,
+"up5": 2,
+"lead": "미래에셋벤처투자",
+"lead_ret": 11.53,
+"second": "흥국에프엔비",
+"second_ret": 7.11
+},
+{
+"name": "재택근무/스마트워크",
+"n": 15,
+"avg": 1.79,
+"up5": 4,
+"lead": "파수AI",
+"lead_ret": 7.53,
+"second": "오파스넷",
+"second_ret": 6.43
+},
+{
+"name": "키오스크(KIOSK)",
+"n": 10,
+"avg": 1.65,
+"up5": 1,
+"lead": "씨아이테크",
+"lead_ret": 14.48,
+"second": "윈스테크넷",
+"second_ret": 3.44
+},
+{
+"name": "오가노이드",
+"n": 9,
+"avg": 1.62,
+"up5": 2,
+"lead": "오가노이드사이언스",
+"lead_ret": 15.12,
+"second": "엠비디",
+"second_ret": 7.94
+}
+],
+"themes_worst": [
+{
+"name": "희귀금속(희토류 등)",
+"n": 17,
+"avg": -7.54,
+"up5": 0,
+"lead": "POSCO홀딩스",
+"lead_ret": -0.18,
+"second": "대원화성",
+"second_ret": -0.54
+},
+{
+"name": "요소수",
+"n": 5,
+"avg": -7.05,
+"up5": 0,
+"lead": "KG케미칼",
+"lead_ret": -0.14,
+"second": "롯데정밀화학",
+"second_ret": -0.15
+},
+{
+"name": "2차전지(나트륨이온)",
+"n": 8,
+"avg": -4.09,
+"up5": 0,
+"lead": "에코프로비엠",
+"lead_ret": -1.15,
+"second": "삼성SDI",
+"second_ret": -1.16
+},
+{
+"name": "의료AI",
+"n": 27,
+"avg": -3.99,
+"up5": 0,
+"lead": "메디아나",
+"lead_ret": 3.49,
+"second": "신테카바이오",
+"second_ret": 1.95
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": -3.59,
+"up5": 0,
+"lead": "이루온",
+"lead_ret": 0.26,
+"second": "옴니시스템",
+"second_ret": -0.86
+}
+],
+"leaders": [
+{
+"name": "아주IB투자",
+"code": "027360",
+"ret": 26.21,
+"value": 3282,
+"theme": "야놀자(Yanolja)",
+"reason": "테마: 야놀자(Yanolja)"
+},
+{
+"name": "미래에셋벤처투자",
+"code": "100790",
+"ret": 11.53,
+"value": 1967,
+"theme": "마켓컬리(kurly)",
+"reason": "테마: 마켓컬리(kurly)"
+},
+{
+"name": "지니언스",
+"code": "263860",
+"ret": 13.98,
+"value": 1884,
+"theme": "보안주(정보)",
+"reason": "테마: 보안주(정보)"
+},
+{
+"name": "비에이치",
+"code": "090460",
+"ret": 21.53,
+"value": 1223,
+"theme": "무선충전기술",
+"reason": "뉴스: 애플·삼성과 손잡았다...비에이치 주가 ‘불기둥’ [오늘, 이 종목]"
+},
+{
+"name": "화신정공",
+"code": "126640",
+"ret": 10.22,
+"value": 1037,
+"theme": "자동차부품",
+"reason": "테마: 자동차부품"
+}
+]
+}
