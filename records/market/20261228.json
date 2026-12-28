@@ -1,0 +1,253 @@
+{
+"date": "20261228",
+"kospi": -2.05,
+"kosdaq": 0.06,
+"adv": 763,
+"dec": 1569,
+"flat": 92,
+"limit_up": 5,
+"limit_down": 1,
+"value_total": 180354,
+"hot": [
+{
+"name": "희귀금속(희토류 등)",
+"n": 5,
+"lead": "유니온",
+"lead_ret": 19.36,
+"second": "LS에코에너지",
+"second_ret": 18.89
+},
+{
+"name": "유전자 치료제/분석",
+"n": 5,
+"lead": "소마젠",
+"lead_ret": 29.78,
+"second": "마크로젠",
+"second_ret": 26.41
+},
+{
+"name": "보안주(정보)",
+"n": 4,
+"lead": "휴네시온",
+"lead_ret": 19.59,
+"second": "이글루",
+"second_ret": 16.68
+}
+],
+"themes": [
+{
+"name": "요소수",
+"n": 5,
+"avg": 9.43,
+"up5": 2,
+"lead": "유니온머티리얼",
+"lead_ret": 29.92,
+"second": "유니온",
+"second_ret": 19.36
+},
+{
+"name": "희귀금속(희토류 등)",
+"n": 17,
+"avg": 8.37,
+"up5": 9,
+"lead": "유니온머티리얼",
+"lead_ret": 29.92,
+"second": "유니온",
+"second_ret": 19.36
+},
+{
+"name": "오가노이드",
+"n": 9,
+"avg": 7.87,
+"up5": 3,
+"lead": "엠비디",
+"lead_ret": 27.3,
+"second": "드림씨아이에스",
+"second_ret": 23.1
+},
+{
+"name": "모더나(MODERNA)",
+"n": 6,
+"avg": 5.79,
+"up5": 1,
+"lead": "소마젠",
+"lead_ret": 29.78,
+"second": "에스티팜",
+"second_ret": 3.91
+},
+{
+"name": "의료AI",
+"n": 27,
+"avg": 3.93,
+"up5": 9,
+"lead": "드림씨아이에스",
+"lead_ret": 23.1,
+"second": "쓰리빌리언",
+"second_ret": 14.8
+},
+{
+"name": "유전자 치료제/분석",
+"n": 39,
+"avg": 3.69,
+"up5": 9,
+"lead": "소마젠",
+"lead_ret": 29.78,
+"second": "마크로젠",
+"second_ret": 26.41
+},
+{
+"name": "페라이트",
+"n": 14,
+"avg": 3.35,
+"up5": 3,
+"lead": "유니온머티리얼",
+"lead_ret": 29.92,
+"second": "삼화전자",
+"second_ret": 12.12
+},
+{
+"name": "니켈",
+"n": 13,
+"avg": 3.24,
+"up5": 3,
+"lead": "현대비앤지스틸",
+"lead_ret": 17.05,
+"second": "삼화전자",
+"second_ret": 12.12
+},
+{
+"name": "윤활유",
+"n": 7,
+"avg": 3.17,
+"up5": 1,
+"lead": "흥구석유",
+"lead_ret": 17.35,
+"second": "S-Oil",
+"second_ret": 2.2
+},
+{
+"name": "마이크로바이옴",
+"n": 18,
+"avg": 2.97,
+"up5": 4,
+"lead": "소마젠",
+"lead_ret": 29.78,
+"second": "마크로젠",
+"second_ret": 26.41
+},
+{
+"name": "마이데이터",
+"n": 12,
+"avg": 2.07,
+"up5": 3,
+"lead": "파이오링크",
+"lead_ret": 14.31,
+"second": "쿠콘",
+"second_ret": 8.81
+},
+{
+"name": "원격진료/비대면진료(U-Healthcare)",
+"n": 22,
+"avg": 2.0,
+"up5": 4,
+"lead": "마크로젠",
+"lead_ret": 26.41,
+"second": "GC메디아이",
+"second_ret": 9.76
+}
+],
+"themes_worst": [
+{
+"name": "반도체 기판(FC-BGA/PCB/MLB 등)",
+"n": 14,
+"avg": -4.13,
+"up5": 0,
+"lead": "태성",
+"lead_ret": 1.1,
+"second": "덕산하이메탈",
+"second_ret": -3.02
+},
+{
+"name": "건설 대표주",
+"n": 6,
+"avg": -4.01,
+"up5": 0,
+"lead": "IPARK현대산업개발",
+"lead_ret": -0.73,
+"second": "삼성물산",
+"second_ret": -2.96
+},
+{
+"name": "소캠(SOCAMM)",
+"n": 11,
+"avg": -3.8,
+"up5": 0,
+"lead": "LB인베스트먼트",
+"lead_ret": -0.63,
+"second": "삼성전자",
+"second_ret": -2.67
+},
+{
+"name": "LED장비",
+"n": 11,
+"avg": -3.67,
+"up5": 0,
+"lead": "기가레인",
+"lead_ret": -1.72,
+"second": "티씨케이",
+"second_ret": -1.87
+},
+{
+"name": "서울고속버스터미널 재개발 수혜",
+"n": 5,
+"avg": -3.51,
+"up5": 0,
+"lead": "대성산업",
+"lead_ret": 1.31,
+"second": "동원산업",
+"second_ret": -1.85
+}
+],
+"leaders": [
+{
+"name": "안랩",
+"code": "053800",
+"ret": 14.53,
+"value": 5034,
+"theme": "보안주(정보)",
+"reason": "뉴스: '파죽지세' 안랩, 시총 100위 진입"
+},
+{
+"name": "KH바텍",
+"code": "060720",
+"ret": 13.28,
+"value": 1787,
+"theme": "스마트폰",
+"reason": "뉴스: CES 2027 앞두고 로봇주 강세…KH바텍 21% 급등[핫종목]"
+},
+{
+"name": "LS에코에너지",
+"code": "229640",
+"ret": 18.89,
+"value": 1566,
+"theme": "희귀금속(희토류 등)",
+"reason": "뉴스: LS에코에너지, 15%대 급등…공매도 제한·희토류 부각"
+},
+{
+"name": "프로티나",
+"code": "468530",
+"ret": 11.74,
+"value": 722,
+"theme": "",
+"reason": "뚜렷한 재료 못 찾음"
+},
+{
+"name": "마크로젠",
+"code": "038290",
+"ret": 26.41,
+"value": 635,
+"theme": "유전자 치료제/분석",
+"reason": "공시: 기업설명회(IR)개최"
+}
+]
+}
