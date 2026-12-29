@@ -1,0 +1,36 @@
+name: dividend-dart
+# 연구용 (한 번): '배당 늘린 흑자 기업' 시험 자료 받기. 주문·알림 없음.
+# 다시 돌리려면 records/research/dividend/trigger.txt 를 바꿔 올린다. 이미 받은 연도는 건너뛴다.
+on:
+  push:
+    branches: [feat/slow-earn-ab]
+    paths: ["records/research/dividend/trigger.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: dividend-dart
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - env:
+          DART_KEY: ${{ secrets.DART_KEY }}
+        run: python -u tools/dividend/dart_div.py 2015-2025
+      - name: save
+        if: always()
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add records/research/dividend
+          git diff --cached --quiet && exit 0
+          git commit -m "배당 자료 받기"
+          for i in 1 2 3 4 5; do
+            git fetch --depth=50 origin feat/slow-earn-ab && git rebase --autostash origin/feat/slow-earn-ab && git push origin HEAD:feat/slow-earn-ab && exit 0
+            git rebase --abort 2>/dev/null || true; sleep 10
+          done
+          exit 1
