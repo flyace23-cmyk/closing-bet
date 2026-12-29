@@ -1,2 +1,7 @@
 [2026-12-29 14:07]
 2015 연간 줄 8865 실패 묶음 1
+[2026-12-29 14:34]
+2015 연간 줄 9025 실패 묶음 0 못 받은 회사 0 이유 {'ConnectionError': 7, 'JSONDecodeError': 4}
+2015 배당 대상 979 줄 3855 실패 0 한도 False 이유 {}
+2016 연간 줄 9417 실패 묶음 0 못 받은 회사 0 이유 {'ConnectionError': 11, 'JSONDecodeError': 3}
+2016 배당 대상 1034 줄 4020 실패 33 한도 False 이유 {'ConnectionError': 132}
