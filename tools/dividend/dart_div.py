@@ -68,9 +68,16 @@ for y in range(y0, y1 + 1):
     a = a[a.fs == a.groupby("corp").cfs.transform("any").map({True: "CFS", False: "OFS"})]       # 연결 우선
     w = a.pivot(index="corp", columns="acc", values="y0"); o = a[a.acc == "영업이익"].set_index("corp")
     good = [c for c in o.index if min(o.y0[c], o.y1[c], o.y2[c]) > 0 and w["자본총계"].get(c, 0) > 0 and w["부채총계"].get(c, 9e99) <= 2 * w["자본총계"][c]]
-    with ThreadPoolExecutor(8) as ex: rs = list(ex.map(lambda c: call("alotMatter.json", corp_code=c, bsns_year=str(y), reprt_code="11011"), good))
+    got, left = {}, good
+    for w_ in (6, 4, 3, 2, 2):                       # 끊긴 회사만 접속 수를 줄여 다시
+        with ThreadPoolExecutor(w_) as ex: r_ = list(ex.map(lambda c: call("alotMatter.json", corp_code=c, bsns_year=str(y), reprt_code="11011"), left))
+        got.update({c: r for c, r in zip(left, r_) if r is not None}); left = [c for c in left if c not in got]
+        if not left or stop[0]: break
+        time.sleep(30)
+    rs = [got.get(c) for c in good]
     bad = sum(r is None for r in rs); rows = [[of.get(c), c, y, r.get("rcept_no"), r.get("se"), r.get("stock_knd"), r.get("thstrm"), r.get("frmtrm"), r.get("lwfr")] for c, q in zip(good, rs) if q for r in q if "배당금" in str(r.get("se"))]
     log.append(f"{y} 배당 대상 {len(good)} 줄 {len(rows)} 실패 {bad} 한도 {stop[0]} 이유 {why}"); why.clear(); print(log[-1], flush=True)
-    if stop[0] or bad > len(good) * .02: break
+    if stop[0]: break
+    if bad > len(good) * .02: continue
     pd.DataFrame(rows, columns="code corp year rcept_no se knd y0 y1 y2".split()).to_csv(fd, index=False)
 open(f"{D}/log.txt", "a").write(time.strftime("[%Y-%m-%d %H:%M]\n") + "\n".join(log) + "\n")
