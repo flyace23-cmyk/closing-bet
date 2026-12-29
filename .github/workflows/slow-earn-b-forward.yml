@@ -1,0 +1,60 @@
+name: slow-earn-b-forward
+# 느린 전략 B(실적드리프트) 전향 모의 기록 — 사전등록 「느린전략B-전향모의-사전등록초안-2026-12」(2026-12-18 확정)
+# 평일 저녁: DART 정기보고서(올해·작년 사업연도) 다시 받기 → 실적 파일(fund.pkl, 단위 오류 규칙 포함) →
+# 가격 받기(9/14 이후 KRX 정규장 교체) → 동결 엔진 run_b 를 2027-01-04~오늘로 돌려 기록 → records/forward/slow_earn_b/(코드판), /doc/(문서판, 12/29 추가) 에 저장.
+# 실전 주문 없음. 기록 전용.
+on:
+  schedule:
+    - cron: "40 11 * * 1-5"    # 한국 20:40 (평일)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: slow-earn-b-forward
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: feat/slow-earn-ab, fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas numpy
+      - name: 상장폐지 목록 새로 고침 (모의 기간에 폐지된 종목도 실적·매매 기록에 남도록)
+        run: |
+          python tools/swing_earn/delist.py --codes-out /tmp/delist_codes_now.txt | tail -3
+          python tools/slow_earn/delist_refresh.py /tmp/delist_codes_now.txt
+      - name: DART 실적 (올해·작년 사업연도)
+        env:
+          DART_KEY: ${{ secrets.DART_KEY }}
+        run: |
+          D=records/research/slow_earn
+          Y=$(TZ=Asia/Seoul date +%Y); P=$((Y-1))
+          for y in $P $Y; do
+            python -u tools/research/dart_op.py --all --with-sales \
+              --codes-file records/research/swing_earn/delist_codes.txt \
+              --names-file records/research/swing_earn/delist_names.json \
+              --years $y-$y --force --batch 100 --workers 4 \
+              --out $D/dart_all_$y.csv 2>&1 | tail -3
+          done
+      - name: 실적 파일
+        run: python tools/slow_earn/fundamentals.py | tail -3
+      - name: 가격 (현재 상장 + 상장폐지, 9/14 이후 KRX 정규장 교체)
+        run: python tools/swing_earn/fetch_data.py --bars 3000 | tail -3
+      - name: B 모의 기록
+        run: |
+          O=records/forward/slow_earn_b
+          python tools/slow_earn/b_forward.py --start 20270104 --out-dir $O
+      - name: save
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add records/forward/slow_earn_b records/research/swing_earn/delist_codes.txt records/research/swing_earn/delist_names.json records/research/slow_earn/dart_all_*.csv || true
+          git diff --cached --quiet && exit 0
+          git commit -m "B 모의 기록 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git fetch origin feat/slow-earn-ab && git rebase --autostash origin/feat/slow-earn-ab && git push origin HEAD:feat/slow-earn-ab; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
