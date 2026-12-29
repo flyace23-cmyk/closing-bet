@@ -13,15 +13,17 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 60
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { y: ["2016-2016", "2020-2021", "2022-2023", "2024-2025"] } }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: feat/slow-earn-ab }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests pandas
       - env:
           DART_KEY: ${{ secrets.DART_KEY }}
-        run: python -u tools/dividend/dart_div.py 2015-2025
+        run: timeout 40m python -u tools/dividend/dart_div.py ${{ matrix.y }}
       - name: save
         if: always()
         run: |

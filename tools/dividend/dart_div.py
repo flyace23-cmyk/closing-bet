@@ -6,7 +6,7 @@
 """
 import io, json, os, re, sys, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
-import pandas as pd
+import pandas as pd, requests
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 import market_data as md
@@ -20,13 +20,13 @@ def call(path, **p):
     for t in range(4):
         if stop[0]: return None
         try:
-            j = md.S.get(API + path, params=dict(crtfc_key=info.KEY, **p), timeout=180).json(); st = j.get("status")
+            j = requests.get(API + path, params=dict(crtfc_key=info.KEY, **p), timeout=(8, 90 if "Multi" in path else 15)).json(); st = j.get("status")
             if st == "000": return j.get("list") or []
             if st == "013": return []
             if st == "020": stop[0] = True; return None       # 하루 한도
             why[f"상태 {st}"] = why.get(f"상태 {st}", 0) + 1
         except Exception as e: why[type(e).__name__] = why.get(type(e).__name__, 0) + 1
-        time.sleep(3 * (t + 1))
+        time.sleep(1 + 2 * t)
     return None
 
 
@@ -68,16 +68,18 @@ for y in range(y0, y1 + 1):
     a = a[a.fs == a.groupby("corp").cfs.transform("any").map({True: "CFS", False: "OFS"})]       # 연결 우선
     w = a.pivot(index="corp", columns="acc", values="y0"); o = a[a.acc == "영업이익"].set_index("corp")
     good = [c for c in o.index if min(o.y0[c], o.y1[c], o.y2[c]) > 0 and w["자본총계"].get(c, 0) > 0 and w["부채총계"].get(c, 9e99) <= 2 * w["자본총계"][c]]
-    got, left = {}, good
-    for w_ in (6, 4, 3, 2, 2):                       # 끊긴 회사만 접속 수를 줄여 다시
+    fp = f"{D}/part_{y}.json"; got = json.load(open(fp)) if os.path.exists(fp) else {}      # 받은 회사는 남겨 두고 이어 받기
+    t0, left = time.time(), [c for c in good if c not in got]
+    for w_ in (5, 4, 4, 3, 3, 2):                       # 끊긴 회사만 접속 수를 줄여 다시
         with ThreadPoolExecutor(w_) as ex: r_ = list(ex.map(lambda c: call("alotMatter.json", corp_code=c, bsns_year=str(y), reprt_code="11011"), left))
         got.update({c: r for c, r in zip(left, r_) if r is not None}); left = [c for c in left if c not in got]
         if not left or stop[0]: break
-        time.sleep(30)
+        print(y, "남은 회사", len(left), round(time.time() - t0), "초", flush=True); time.sleep(15)
+    json.dump(got, open(fp, "w"))
     rs = [got.get(c) for c in good]
     bad = sum(r is None for r in rs); rows = [[of.get(c), c, y, r.get("rcept_no"), r.get("se"), r.get("stock_knd"), r.get("thstrm"), r.get("frmtrm"), r.get("lwfr")] for c, q in zip(good, rs) if q for r in q if "배당금" in str(r.get("se"))]
-    log.append(f"{y} 배당 대상 {len(good)} 줄 {len(rows)} 실패 {bad} 한도 {stop[0]} 이유 {why}"); why.clear(); print(log[-1], flush=True)
+    log.append(f"{y} 배당 대상 {len(good)} 줄 {len(rows)} 실패 {bad} 한도 {stop[0]} {time.time() - t0:.0f}초 이유 {why} 실패 회사 {[of.get(c) for c in left][:40]}"); why.clear(); print(log[-1], flush=True)
     if stop[0]: break
-    if bad > len(good) * .02: continue
-    pd.DataFrame(rows, columns="code corp year rcept_no se knd y0 y1 y2".split()).to_csv(fd, index=False)
+    if bad > len(good) * .01: continue
+    pd.DataFrame(rows, columns="code corp year rcept_no se knd y0 y1 y2".split()).to_csv(fd, index=False); os.remove(fp)
 open(f"{D}/log.txt", "a").write(time.strftime("[%Y-%m-%d %H:%M]\n") + "\n".join(log) + "\n")
