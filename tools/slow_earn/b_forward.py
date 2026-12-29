@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from tools.slow_earn import engine as E  # noqa: E402
+from tools.slow_earn import b_doc as BD  # noqa: E402
 
 PX_KRX = os.path.join(ROOT, "records", "research", "swing_earn", "cache", "px.pkl")  # fetch_data.py 가 이미 9/14 이후 정규장 교체(market_data.daily)
 HOLD = 40
@@ -90,6 +91,14 @@ def main():
                   open(os.path.join(a.out_dir, "summary.json"), "w"), ensure_ascii=False, indent=1)
         print("시작 전 — 기록 없음")
         return
+    # 지금 코드판(동결 엔진 그대로) → out_dir, 문서판(사전등록 조건 5개 추가) → out_dir/doc
+    record(a, data, end, a.out_dir, "코드판", t0)
+    with BD.doc_signals():
+        record(a, data, end, os.path.join(a.out_dir, "doc"), "문서판", t0)
+
+
+def record(a, data, end, out_dir, ver, t0):
+    os.makedirs(out_dir, exist_ok=True)
     prep = data.prep()
     K = data.idx["KOSPI"]
     kdist = K / K.rolling(200, min_periods=200).mean() - 1
@@ -120,20 +129,20 @@ def main():
         r.update(tags_for(data, prep, kdist, r["종목"], r["매수일"]))
         r.update(controls_for(data, prep, r["매수일"], 0.35, rng, end_idx))
     trades = pd.DataFrame(rows).sort_values(["매수일", "종목"]) if rows else pd.DataFrame()
-    trades.to_csv(os.path.join(a.out_dir, "trades.csv"), index=False, encoding="utf-8-sig")
+    trades.to_csv(os.path.join(out_dir, "trades.csv"), index=False, encoding="utf-8-sig")
 
     sig = pd.DataFrame([s for s in rb["signals"] if str(s.get("entry_date", "")) >= a.start])
-    sig.to_csv(os.path.join(a.out_dir, "signals.csv"), index=False, encoding="utf-8-sig")
+    sig.to_csv(os.path.join(out_dir, "signals.csv"), index=False, encoding="utf-8-sig")
     sk = pd.DataFrame([s for s in rb["skipped"] if str(s.get("entry_date", "")) >= a.start])
-    sk.to_csv(os.path.join(a.out_dir, "skipped.csv"), index=False, encoding="utf-8-sig")
+    sk.to_csv(os.path.join(out_dir, "skipped.csv"), index=False, encoding="utf-8-sig")
     eq = rb["equity"]
-    pd.DataFrame(dict(날짜=eq.index, 자산=eq.values)).to_csv(os.path.join(a.out_dir, "equity.csv"),
+    pd.DataFrame(dict(날짜=eq.index, 자산=eq.values)).to_csv(os.path.join(out_dir, "equity.csv"),
                                                           index=False, encoding="utf-8-sig")
 
     done = trades[trades.상태 == "끝남"] if len(trades) else trades
     cdone = done[done.대조_상태 == "끝남"] if len(done) else done
     mdd = float((eq / eq.cummax() - 1).min() * 100) if len(eq) else None
-    summary = dict(
+    summary = dict(판=ver,
         만든때=time.strftime("%Y-%m-%d %H:%M"), 시작=a.start, 마지막날=end, 가격파일=os.path.basename(a.px),
         가격_krx교체=pickle_meta(a.px), 신호=len(sig), 매매_끝남=int(len(done)),
         보유중=int((trades.상태 == "보유중").sum()) if len(trades) else 0, 건너뜀=int(len(sk)),
@@ -148,7 +157,7 @@ def main():
         멈춤조건_낙폭25=bool(mdd is not None and mdd < -25),
         판정가능=bool(len(done) >= 30), 걸린초=round(time.time() - t0),
     )
-    json.dump(summary, open(os.path.join(a.out_dir, "summary.json"), "w"), ensure_ascii=False, indent=1, default=str)
+    json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w"), ensure_ascii=False, indent=1, default=str)
     print(json.dumps(summary, ensure_ascii=False, default=str))
 
 

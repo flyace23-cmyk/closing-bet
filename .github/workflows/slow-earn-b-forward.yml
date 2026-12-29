@@ -1,7 +1,7 @@
 name: slow-earn-b-forward
 # 느린 전략 B(실적드리프트) 전향 모의 기록 — 사전등록 「느린전략B-전향모의-사전등록초안-2026-12」(2026-12-18 확정)
 # 평일 저녁: DART 정기보고서(올해·작년 사업연도) 다시 받기 → 실적 파일(fund.pkl, 단위 오류 규칙 포함) →
-# 가격 받기(9/14 이후 KRX 정규장 교체) → 동결 엔진 run_b 를 2027-01-04~오늘로 돌려 기록 → records/forward/slow_earn_b/ 에 저장.
+# 가격 받기(9/14 이후 KRX 정규장 교체) → 동결 엔진 run_b 를 2027-01-04~오늘로 돌려 기록 → records/forward/slow_earn_b/(코드판), /doc/(문서판, 12/29 추가) 에 저장.
 # 실전 주문 없음. 기록 전용.
 on:
   schedule:
@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests pandas numpy
+      - name: 상장폐지 목록 새로 고침 (모의 기간에 폐지된 종목도 실적·매매 기록에 남도록)
+        run: |
+          python tools/swing_earn/delist.py --codes-out /tmp/delist_codes_now.txt | tail -3
+          python tools/slow_earn/delist_refresh.py /tmp/delist_codes_now.txt
       - name: DART 실적 (올해·작년 사업연도)
         env:
           DART_KEY: ${{ secrets.DART_KEY }}
@@ -46,7 +50,7 @@ jobs:
       - name: save
         run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
-          git add records/forward/slow_earn_b records/research/slow_earn/dart_all_*.csv || true
+          git add records/forward/slow_earn_b records/research/swing_earn/delist_codes.txt records/research/swing_earn/delist_names.json records/research/slow_earn/dart_all_*.csv || true
           git diff --cached --quiet && exit 0
           git commit -m "B 모의 기록 $(TZ=Asia/Seoul date +%Y-%m-%d)"
           for i in 1 2 3 4 5; do
