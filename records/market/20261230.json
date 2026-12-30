@@ -1,0 +1,253 @@
+{
+"date": "20261230",
+"kospi": -1.16,
+"kosdaq": 2.27,
+"adv": 1632,
+"dec": 687,
+"flat": 104,
+"limit_up": 9,
+"limit_down": 1,
+"value_total": 172790,
+"hot": [
+{
+"name": "의료AI",
+"n": 6,
+"lead": "뷰노",
+"lead_ret": 29.91,
+"second": "딥노이드",
+"second_ret": 14.62
+},
+{
+"name": "보안주(정보)",
+"n": 4,
+"lead": "한컴위드",
+"lead_ret": 28.26,
+"second": "지니언스",
+"second_ret": 26.84
+},
+{
+"name": "유전자 치료제/분석",
+"n": 4,
+"lead": "소마젠",
+"lead_ret": 29.87,
+"second": "알지노믹스",
+"second_ret": 14.77
+}
+],
+"themes": [
+{
+"name": "모더나(MODERNA)",
+"n": 6,
+"avg": 8.75,
+"up5": 3,
+"lead": "소마젠",
+"lead_ret": 29.87,
+"second": "삼성바이오로직스",
+"second_ret": 8.25
+},
+{
+"name": "보안주(정보)",
+"n": 49,
+"avg": 6.88,
+"up5": 23,
+"lead": "파라택시스이더리움",
+"lead_ret": 29.85,
+"second": "한컴위드",
+"second_ret": 28.26
+},
+{
+"name": "의료AI",
+"n": 26,
+"avg": 6.62,
+"up5": 15,
+"lead": "뷰노",
+"lead_ret": 29.91,
+"second": "딥노이드",
+"second_ret": 14.62
+},
+{
+"name": "지역화폐",
+"n": 5,
+"avg": 5.8,
+"up5": 2,
+"lead": "코나아이",
+"lead_ret": 11.5,
+"second": "유라클",
+"second_ret": 9.75
+},
+{
+"name": "리튬",
+"n": 20,
+"avg": 5.72,
+"up5": 8,
+"lead": "강원에너지",
+"lead_ret": 29.99,
+"second": "미래나노텍",
+"second_ret": 16.92
+},
+{
+"name": "오가노이드",
+"n": 10,
+"avg": 5.48,
+"up5": 5,
+"lead": "드림씨아이에스",
+"lead_ret": 11.67,
+"second": "오가노이드사이언스",
+"second_ret": 9.73
+},
+{
+"name": "바이오시밀러(복제 바이오의약품)",
+"n": 20,
+"avg": 5.36,
+"up5": 7,
+"lead": "바이넥스",
+"lead_ret": 29.98,
+"second": "삼천당제약",
+"second_ret": 11.37
+},
+{
+"name": "유전자 치료제/분석",
+"n": 39,
+"avg": 5.26,
+"up5": 16,
+"lead": "소마젠",
+"lead_ret": 29.87,
+"second": "CJ 바이오사이언스",
+"second_ret": 16.37
+},
+{
+"name": "딥페이크(deepfake)",
+"n": 13,
+"avg": 4.75,
+"up5": 5,
+"lead": "파수AI",
+"lead_ret": 11.01,
+"second": "라온시큐어",
+"second_ret": 10.02
+},
+{
+"name": "2차전지(나트륨이온)",
+"n": 8,
+"avg": 4.71,
+"up5": 4,
+"lead": "에코프로비엠",
+"lead_ret": 9.29,
+"second": "더블유씨피",
+"second_ret": 7.73
+},
+{
+"name": "마이크로바이옴",
+"n": 18,
+"avg": 4.65,
+"up5": 5,
+"lead": "소마젠",
+"lead_ret": 29.87,
+"second": "CJ 바이오사이언스",
+"second_ret": 16.37
+},
+{
+"name": "퓨리오사AI",
+"n": 10,
+"avg": 4.46,
+"up5": 3,
+"lead": "토마토시스템",
+"lead_ret": 14.17,
+"second": "유라클",
+"second_ret": 9.75
+}
+],
+"themes_worst": [
+{
+"name": "S7(삼성전자/SK하이닉스 등)",
+"n": 6,
+"avg": -3.04,
+"up5": 0,
+"lead": "삼성생명",
+"lead_ret": -2.0,
+"second": "삼성전자",
+"second_ret": -2.6
+},
+{
+"name": "건설 대표주",
+"n": 6,
+"avg": -1.65,
+"up5": 0,
+"lead": "IPARK현대산업개발",
+"lead_ret": 0.18,
+"second": "GS건설",
+"second_ret": -0.78
+},
+{
+"name": "유심(USIM)",
+"n": 5,
+"avg": -1.52,
+"up5": 0,
+"lead": "유비벨록스",
+"lead_ret": 0.79,
+"second": "성우전자",
+"second_ret": -0.25
+},
+{
+"name": "소캠(SOCAMM)",
+"n": 11,
+"avg": -1.45,
+"up5": 0,
+"lead": "LB인베스트먼트",
+"lead_ret": 1.02,
+"second": "ISC",
+"second_ret": -0.46
+},
+{
+"name": "탈 플라스틱(친환경/생분해성 등)",
+"n": 7,
+"avg": -1.45,
+"up5": 0,
+"lead": "에코플라스틱",
+"lead_ret": 1.69,
+"second": "세림B&G",
+"second_ret": 0.48
+}
+],
+"leaders": [
+{
+"name": "지니언스",
+"code": "263860",
+"ret": 26.84,
+"value": 5610,
+"theme": "보안주(정보)",
+"reason": "공시: 주식등의대량보유상황보고서(약식)"
+},
+{
+"name": "인터엑스",
+"code": "480200",
+"ret": 21.54,
+"value": 2965,
+"theme": "2026 하반기 신규상장",
+"reason": "뉴스: 피지컬 AI, '모든 산업 기계의 두뇌'로…인터엑스, CES 2027서 '완전자..."
+},
+{
+"name": "한컴위드",
+"code": "054920",
+"ret": 28.26,
+"value": 1860,
+"theme": "보안주(정보)",
+"reason": "테마: 보안주(정보)"
+},
+{
+"name": "미래에셋벤처투자",
+"code": "100790",
+"ret": 10.22,
+"value": 1655,
+"theme": "스페이스X(SpaceX)",
+"reason": "테마: 스페이스X(SpaceX)"
+},
+{
+"name": "에코프로머티",
+"code": "450080",
+"ret": 17.98,
+"value": 1118,
+"theme": "2차전지(소재/부품)",
+"reason": "뉴스: 에코프로그룹 ‘수직계열화·AI’ 연말 반등 시동"
+}
+]
+}
