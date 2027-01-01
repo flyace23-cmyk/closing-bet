@@ -3,9 +3,8 @@ name: slow-earn-b-forward
 # 평일 저녁: DART 정기보고서(올해·작년 사업연도) 다시 받기 → 실적 파일(fund.pkl, 단위 오류 규칙 포함) →
 # 가격 받기(9/14 이후 KRX 정규장 교체) → 동결 엔진 run_b 를 2027-01-04~오늘로 돌려 기록 → records/forward/slow_earn_b/(코드판), /doc/(문서판, 12/29 추가) 에 저장.
 # 실전 주문 없음. 기록 전용.
+# 2027-01-01 중단: 정훈 결정(기록으로 판정하려면 너무 오래 걸림). 자동 실행을 뺐다. 코드는 보관, 필요하면 손으로만 실행(workflow_dispatch).
 on:
-  schedule:
-    - cron: "40 11 * * 1-5"    # 한국 20:40 (평일)
   workflow_dispatch:
 permissions:
   contents: write
